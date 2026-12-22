@@ -73,7 +73,7 @@ export function RecipeFormModal({
   onClose,
   onSaved,
 }: RecipeFormModalProps) {
-  const { tags, saveRecipe } = useAppState();
+  const { profile, tags, saveRecipe } = useAppState();
   const [activeTab, setActiveTab] = useState<'form' | 'paste'>('form');
 
   const [name, setName] = useState('');
@@ -83,6 +83,7 @@ export function RecipeFormModal({
   const [instructions, setInstructions] = useState('');
   const [creatorNote, setCreatorNote] = useState('');
   const [isPublic, setIsPublic] = useState(false);
+  const [isCurated, setIsCurated] = useState(false);
   const [rows, setRows] = useState<IngredientRowState[]>([emptyRow()]);
   const [saving, setSaving] = useState(false);
 
@@ -104,6 +105,7 @@ export function RecipeFormModal({
       setInstructions(editingRecipe.instructions);
       setCreatorNote(editingRecipe.creator_note ?? '');
       setIsPublic(editingRecipe.is_public);
+      setIsCurated(editingRecipe.is_curated);
       setRows(
         editingRecipe.ingredients.length > 0
           ? editingRecipe.ingredients.map((ing) => ({
@@ -127,6 +129,7 @@ export function RecipeFormModal({
       setInstructions('');
       setCreatorNote('');
       setIsPublic(false);
+      setIsCurated(false);
       setRows([emptyRow(), emptyRow()]);
     }
   }, [open, editingRecipe]);
@@ -198,7 +201,8 @@ export function RecipeFormModal({
         ice: ice.trim() || null,
         instructions: instructions.trim(),
         creator_note: creatorNote.trim() || null,
-        is_public: isPublic,
+        is_public: profile.is_admin && isCurated ? true : isPublic,
+        ...(profile.is_admin ? { is_curated: isCurated } : {}),
         ingredients: cleanedIngredients,
       });
 
@@ -217,19 +221,55 @@ export function RecipeFormModal({
       subtitle="Attach hierarchical tags so any matching bottle in your bar satisfies the spec"
       footer={
         activeTab === 'form' ? (
-          <div className="flex items-center justify-between gap-2">
-            <label className="flex cursor-pointer items-center gap-2 text-xs font-medium" style={{ color: 'var(--text-secondary)' }}>
-              <input
-                type="checkbox"
-                checked={isPublic}
-                onChange={(e) => setIsPublic(e.target.checked)}
-                className="h-4 w-4 accent-[var(--accent)]"
-              />
-              <Globe className="h-3.5 w-3.5" style={{ color: isPublic ? 'var(--accent)' : 'var(--text-muted)' }} />
-              <span>Share to Community</span>
-            </label>
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+              <label
+                className="flex cursor-pointer items-center gap-2 text-xs font-medium"
+                style={{ color: 'var(--text-secondary)' }}
+              >
+                <input
+                  type="checkbox"
+                  checked={isPublic}
+                  onChange={(e) => {
+                    const next = e.target.checked;
+                    setIsPublic(next);
+                    if (!next) setIsCurated(false);
+                  }}
+                  className="h-4 w-4 accent-[var(--accent)]"
+                />
+                <Globe
+                  className="h-3.5 w-3.5"
+                  style={{ color: isPublic ? 'var(--accent)' : 'var(--text-muted)' }}
+                />
+                <span>Share to Community</span>
+              </label>
 
-            <div className="flex items-center gap-2">
+              {profile.is_admin && (
+                <label
+                  className="flex cursor-pointer items-center gap-2 rounded-full border px-3 py-1 text-xs font-semibold transition-colors"
+                  style={{
+                    backgroundColor: isCurated ? 'var(--accent-soft)' : 'var(--bg-surface)',
+                    borderColor: isCurated ? 'var(--border-strong)' : 'var(--border-subtle)',
+                    color: isCurated ? 'var(--accent-bright)' : 'var(--text-secondary)',
+                  }}
+                >
+                  <input
+                    type="checkbox"
+                    checked={isCurated}
+                    onChange={(e) => {
+                      const next = e.target.checked;
+                      setIsCurated(next);
+                      if (next) setIsPublic(true);
+                    }}
+                    className="h-3.5 w-3.5 accent-[var(--accent)]"
+                  />
+                  <Sparkles className="h-3.5 w-3.5" />
+                  <span>Publish as House Curated</span>
+                </label>
+              )}
+            </div>
+
+            <div className="ml-auto flex items-center gap-2">
               <button
                 type="button"
                 onClick={onClose}

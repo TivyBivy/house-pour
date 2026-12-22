@@ -43,6 +43,7 @@ export function RecipeDetailDrawer({
     shoppingList,
     upsertUserRecipeMeta,
     toggleRecipePublic,
+    toggleRecipeCurated,
     forkRecipe,
     deleteRecipe,
     addShoppingItem,
@@ -84,6 +85,7 @@ export function RecipeDetailDrawer({
   if (!recipe || !evaluation) return null;
 
   const isAuthor = recipe.author_id === profile.id;
+  const canManage = isAuthor || profile.is_admin;
   const isFavorite = meta?.is_favorite ?? false;
   const privateRating = meta?.private_rating ?? 0;
 
@@ -191,7 +193,7 @@ export function RecipeDetailDrawer({
                 Fork to My Recipes
               </button>
 
-              {isAuthor && (
+              {canManage && (
                 <>
                   <button
                     type="button"
@@ -209,6 +211,29 @@ export function RecipeDetailDrawer({
                     <Pencil className="h-3.5 w-3.5" />
                     Edit
                   </button>
+
+                  {profile.is_admin && (
+                    <button
+                      type="button"
+                      onClick={() => void toggleRecipeCurated(recipe.id, !recipe.is_curated)}
+                      className="inline-flex items-center gap-1.5 rounded-xl border px-3 py-2.5 text-xs font-semibold"
+                      style={{
+                        backgroundColor: recipe.is_curated
+                          ? 'var(--accent-soft)'
+                          : 'var(--bg-surface)',
+                        borderColor: recipe.is_curated
+                          ? 'var(--border-strong)'
+                          : 'var(--border-subtle)',
+                        color: recipe.is_curated
+                          ? 'var(--accent-bright)'
+                          : 'var(--text-secondary)',
+                      }}
+                      title="Toggle House Curated status (admin only)"
+                    >
+                      <Sparkles className="h-3.5 w-3.5" />
+                      {recipe.is_curated ? 'House' : 'Curate'}
+                    </button>
+                  )}
 
                   <button
                     type="button"

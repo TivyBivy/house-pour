@@ -53,6 +53,7 @@ export interface SaveRecipeInput {
   instructions: string;
   creator_note: string | null;
   is_public: boolean;
+  is_curated?: boolean;
   ingredients: Omit<RecipeIngredient, 'id' | 'recipe_id'>[];
 }
 
@@ -69,6 +70,7 @@ export interface DataRepository {
   saveRecipe(input: SaveRecipeInput): Promise<Recipe>;
   deleteRecipe(id: string): Promise<void>;
   toggleRecipePublic(id: string, is_public: boolean): Promise<Recipe>;
+  toggleRecipeCurated(id: string, is_curated: boolean): Promise<Recipe>;
   forkRecipe(source: Recipe): Promise<Recipe>;
   upsertUserRecipeMeta(
     recipeId: string,

@@ -72,6 +72,7 @@ interface AppStateContextValue {
   saveRecipe: (input: SaveRecipeInput) => Promise<Recipe>;
   deleteRecipe: (id: string) => Promise<void>;
   toggleRecipePublic: (id: string, is_public: boolean) => Promise<void>;
+  toggleRecipeCurated: (id: string, is_curated: boolean) => Promise<void>;
   forkRecipe: (source: Recipe) => Promise<Recipe>;
   upsertUserRecipeMeta: (
     recipeId: string,
@@ -393,6 +394,20 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
     [repository, showToast],
   );
 
+  const toggleRecipeCurated = useCallback(
+    async (id: string, is_curated: boolean) => {
+      const updated = await repository.toggleRecipeCurated(id, is_curated);
+      setRecipes((prev) => prev.map((r) => (r.id === updated.id ? updated : r)));
+      showToast(
+        is_curated
+          ? 'Published as House Curated for everyone'
+          : 'Removed from House Curated',
+        is_curated ? 'success' : 'info',
+      );
+    },
+    [repository, showToast],
+  );
+
   const forkRecipe = useCallback(
     async (source: Recipe) => {
       const forked = await repository.forkRecipe(source);
@@ -516,6 +531,7 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
         saveRecipe,
         deleteRecipe,
         toggleRecipePublic,
+        toggleRecipeCurated,
         forkRecipe,
         upsertUserRecipeMeta,
         addShoppingItem,

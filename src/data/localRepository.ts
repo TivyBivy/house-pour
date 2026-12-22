@@ -386,6 +386,9 @@ export class LocalDemoRepository implements DataRepository {
       sort_order: idx,
     }));
 
+    const isCurated = Boolean(input.is_curated);
+    const isPublic = isCurated ? true : input.is_public;
+
     if (input.id) {
       const idx = state.recipes.findIndex((r) => r.id === input.id);
       if (idx !== -1) {
@@ -397,7 +400,9 @@ export class LocalDemoRepository implements DataRepository {
           ice: input.ice?.trim() || null,
           instructions: input.instructions.trim(),
           creator_note: input.creator_note?.trim() || null,
-          is_public: input.is_public,
+          is_public: isPublic,
+          is_curated:
+            input.is_curated !== undefined ? isCurated : state.recipes[idx].is_curated,
           ingredients,
         };
         state.recipes[idx] = updated;
@@ -417,8 +422,8 @@ export class LocalDemoRepository implements DataRepository {
       ice: input.ice?.trim() || null,
       instructions: input.instructions.trim(),
       creator_note: input.creator_note?.trim() || null,
-      is_public: input.is_public,
-      is_curated: false,
+      is_public: isPublic,
+      is_curated: isCurated,
       is_favorite_default: false,
       created_at: new Date().toISOString(),
       ingredients,
@@ -440,6 +445,17 @@ export class LocalDemoRepository implements DataRepository {
     const recipe = state.recipes.find((r) => r.id === id);
     if (!recipe) throw new Error('Recipe not found.');
     recipe.is_public = is_public;
+    if (!is_public) recipe.is_curated = false;
+    writeState(state);
+    return { ...recipe };
+  }
+
+  async toggleRecipeCurated(id: string, is_curated: boolean): Promise<Recipe> {
+    const state = readState();
+    const recipe = state.recipes.find((r) => r.id === id);
+    if (!recipe) throw new Error('Recipe not found.');
+    recipe.is_curated = is_curated;
+    if (is_curated) recipe.is_public = true;
     writeState(state);
     return { ...recipe };
   }

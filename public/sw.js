@@ -1,4 +1,4 @@
-const CACHE_NAME = 'house-pour-v1';
+const CACHE_NAME = 'house-pour-v2';
 const APP_SHELL = ['/', '/index.html', '/manifest.webmanifest', '/icons/icon-192.png', '/icons/icon-512.png'];
 
 self.addEventListener('install', (event) => {
@@ -24,27 +24,23 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(request.url);
   // Never cache Supabase API traffic
   if (url.hostname.endsWith('.supabase.co')) return;
+  if (url.origin !== self.location.origin) return;
 
-  if (request.mode === 'navigate') {
-    event.respondWith(
-      fetch(request).catch(() => caches.match('/index.html')),
-    );
-    return;
-  }
-
+  // Network-first so deployed UI/background updates appear immediately on installed phones,
+  // falling back to cache when offline.
   event.respondWith(
-    caches.match(request).then(
-      (cached) =>
-        cached ||
-        fetch(request)
-          .then((response) => {
-            if (response.ok && url.origin === self.location.origin) {
-              const clone = response.clone();
-              caches.open(CACHE_NAME).then((cache) => cache.put(request, clone));
-            }
-            return response;
-          })
-          .catch(() => cached),
-    ),
+    fetch(request)
+      .then((response) => {
+        if (response.ok) {
+          const clone = response.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(request, clone));
+        }
+        return response;
+      })
+      .catch(() =>
+        caches.match(request).then((cached) =>
+          cached || (request.mode === 'navigate' ? caches.match('/index.html') : undefined),
+        ),
+      ),
   );
 });

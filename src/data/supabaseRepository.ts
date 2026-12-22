@@ -317,24 +317,26 @@ export class SupabaseRepository implements DataRepository {
   }
 
   async saveRecipe(input: SaveRecipeInput): Promise<Recipe> {
-    const payload = {
-      author_id: this.user.id,
+    const isCurated = Boolean(input.is_curated);
+    const isPublic = isCurated ? true : input.is_public;
+    const baseFields = {
       name: input.name.trim(),
       style_tags: input.style_tags,
       glassware: input.glassware?.trim() || null,
       ice: input.ice?.trim() || null,
       instructions: input.instructions.trim(),
       creator_note: input.creator_note?.trim() || null,
-      is_public: input.is_public,
+      is_public: isPublic,
+      ...(input.is_curated !== undefined ? { is_curated: isCurated } : {}),
     };
 
     let recipeId = input.id;
     if (recipeId) {
+      // RLS enforces author_id = auth.uid() OR private.is_admin()
       const { error: updErr } = await this.client
         .from('recipes')
-        .update(payload)
-        .eq('id', recipeId)
-        .eq('author_id', this.user.id);
+        .update(baseFields)
+        .eq('id', recipeId);
       if (updErr) throw new Error(updErr.message);
 
       const { error: delIngErr } = await this.client
@@ -345,7 +347,11 @@ export class SupabaseRepository implements DataRepository {
     } else {
       const { data: created, error: insErr } = await this.client
         .from('recipes')
-        .insert(payload)
+        .insert({
+          author_id: this.user.id,
+          ...baseFields,
+          is_curated: isCurated,
+        })
         .select('id')
         .single();
       if (insErr) throw new Error(insErr.message);
@@ -372,20 +378,30 @@ export class SupabaseRepository implements DataRepository {
   }
 
   async deleteRecipe(id: string): Promise<void> {
+    // RLS enforces author_id = auth.uid() OR private.is_admin()
     const { error } = await this.client
       .from('recipes')
       .delete()
-      .eq('id', id)
-      .eq('author_id', this.user.id);
+      .eq('id', id);
     if (error) throw new Error(error.message);
   }
 
   async toggleRecipePublic(id: string, is_public: boolean): Promise<Recipe> {
+    const patch = is_public ? { is_public: true } : { is_public: false, is_curated: false };
     const { error } = await this.client
       .from('recipes')
-      .update({ is_public })
-      .eq('id', id)
-      .eq('author_id', this.user.id);
+      .update(patch)
+      .eq('id', id);
+    if (error) throw new Error(error.message);
+    return this.fetchRecipeById(id);
+  }
+
+  async toggleRecipeCurated(id: string, is_curated: boolean): Promise<Recipe> {
+    const patch = is_curated ? { is_curated: true, is_public: true } : { is_curated: false };
+    const { error } = await this.client
+      .from('recipes')
+      .update(patch)
+      .eq('id', id);
     if (error) throw new Error(error.message);
     return this.fetchRecipeById(id);
   }

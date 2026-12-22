@@ -317,9 +317,24 @@ export function ProfileView() {
               <Cloud className="h-4 w-4" />
             </span>
             <div>
-              <h2 className="font-display text-2xl font-semibold">
-                {authUser ? 'Supabase Cloud Account' : 'Account & Cloud Sync'}
-              </h2>
+              <div className="flex flex-wrap items-center gap-2">
+                <h2 className="font-display text-2xl font-semibold">
+                  {authUser ? 'Supabase Cloud Account' : 'Account & Cloud Sync'}
+                </h2>
+                {profile.is_admin && (
+                  <span
+                    className="inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider"
+                    style={{
+                      backgroundColor: 'var(--accent-soft)',
+                      borderColor: 'var(--border-strong)',
+                      color: 'var(--accent-bright)',
+                    }}
+                  >
+                    <Sparkles className="h-3 w-3" />
+                    House Admin
+                  </span>
+                )}
+              </div>
               <p className="text-xs" style={{ color: 'var(--text-muted)' }}>
                 {authUser
                   ? `Signed in as ${authUser.email} · Private RLS synced`
