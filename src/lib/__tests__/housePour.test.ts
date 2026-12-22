@@ -168,8 +168,8 @@ describe('Expanded Curated Library & Alternate Specs', () => {
     expect(tagSatisfiesRequirement(TAG_IDS.GENTIAN_LIQUEUR, TAG_IDS.AMARO, tagIndex)).toBe(1);
   });
 
-  it('contains all 77 curated recipes with valid tag references and alternate spec families', () => {
-    expect(SEED_RECIPES).toHaveLength(77);
+  it('contains all 127 curated recipes with valid tag references and alternate spec families', () => {
+    expect(SEED_RECIPES).toHaveLength(127);
     for (const r of SEED_RECIPES) {
       for (const ing of r.ingredients) {
         if (ing.tag_id) {
@@ -187,7 +187,8 @@ describe('Expanded Curated Library & Alternate Specs', () => {
         families.set(r.variant_group, (families.get(r.variant_group) ?? 0) + 1);
       }
     }
-    expect(families.size).toBe(8);
+    expect(families.size).toBe(9);
+    expect(families.get('amaretto-sour')).toBe(2);
     for (const [, count] of families) {
       expect(count).toBeGreaterThanOrEqual(2);
     }
@@ -201,6 +202,11 @@ describe('Expanded Curated Library & Alternate Specs', () => {
     expect(names.has('Manhattan (1884 Vintage)')).toBe(true);
     expect(names.has('Improved Whiskey Cocktail')).toBe(true);
     expect(names.has('Philadelphia Fish House Punch')).toBe(true);
+    expect(names.has('Rob Roy')).toBe(true);
+    expect(names.has('Ramos Gin Fizz')).toBe(true);
+    expect(names.has('Zombie')).toBe(true);
+    expect(names.has('Amaretto Sour')).toBe(true);
+    expect(names.has('Chartreuse Swizzle')).toBe(true);
   });
 });
 

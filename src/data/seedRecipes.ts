@@ -50,7 +50,7 @@ const NOW = '2026-12-20T18:00:00.000Z';
 function buildCurated(spec: CuratedRecipeSpec): Recipe {
   const numStr = String(spec.num).padStart(4, '0');
   const recipeId = `20000000-0000-4000-8000-00000000${numStr}`;
-  const ingPrefix = String(spec.num).padStart(2, '0');
+  const ingPrefix = String(spec.num).padStart(10, '0');
 
   return {
     id: recipeId,
@@ -72,7 +72,7 @@ function buildCurated(spec: CuratedRecipeSpec): Recipe {
     ingredients: spec.ingredients.map((row, idx) => {
       const seq = String(idx + 1).padStart(2, '0');
       return ing(
-        `30000000-0000-4000-8000-00000000${ingPrefix}${seq}`,
+        `30000000-0000-4000-8000-${ingPrefix}${seq}`,
         recipeId,
         idx,
         row.amount,
@@ -899,6 +899,8 @@ const EXPANDED_SPECS: CuratedRecipeSpec[] = [
   {
     num: 56,
     name: 'Amaretto Sour (Morgenthaler Spec)',
+    variant_group: 'amaretto-sour',
+    variant_label: 'Morgenthaler (Cask Bourbon)',
     style_tags: ['Sour', 'Dessert'],
     glassware: 'Rocks Glass',
     ice: 'Large Clear Cube',
@@ -1298,6 +1300,931 @@ const EXPANDED_SPECS: CuratedRecipeSpec[] = [
       { amount: 0.5, unit: 'oz', tag_id: TAG_IDS.LIME_JUICE },
       { amount: 0.5, unit: 'oz', tag_id: TAG_IDS.RASPBERRY_SYRUP },
       { amount: null, unit: 'garnish', tag_id: TAG_IDS.FRESH_BERRIES, optional: true },
+    ],
+  },
+
+  // =========================================================================
+  // ESSENTIAL CANON EXPANSION — WHISKEY
+  // =========================================================================
+  {
+    num: 78,
+    name: 'Rob Roy',
+    style_tags: ['Boozy'],
+    glassware: 'Chilled Coupe',
+    ice: 'None (Up)',
+    instructions:
+      'Stir blended Scotch, sweet vermouth, and aromatic bitters in a mixing glass with ice for 25–30 seconds until velvety and well chilled. Strain into a chilled coupe and garnish with a brandied cherry.',
+    creator_note:
+      'Created in 1894 at the Waldorf Hotel in Manhattan to honor the Broadway operetta Rob Roy—essentially a Scotch Manhattan with warm malt depth.',
+    ingredients: [
+      { amount: 2.0, unit: 'oz', tag_id: TAG_IDS.BLENDED_SCOTCH, subs: [TAG_IDS.SCOTCH] },
+      { amount: 1.0, unit: 'oz', tag_id: TAG_IDS.SWEET_VERMOUTH },
+      { amount: 2, unit: 'dashes', tag_id: TAG_IDS.AROMATIC_BITTERS },
+      { amount: null, unit: 'garnish', tag_id: TAG_IDS.LUXARDO_CHERRY, optional: true },
+    ],
+  },
+  {
+    num: 79,
+    name: 'Blood and Sand',
+    style_tags: ['Boozy', 'Refreshing'],
+    glassware: 'Chilled Coupe',
+    ice: 'None (Up)',
+    instructions:
+      'Combine blended Scotch, cherry liqueur, sweet vermouth, and fresh orange juice in a shaker with ice. Shake briskly for 12 seconds, double-strain into a chilled coupe, and express an orange twist.',
+    creator_note:
+      'Named for Rudolph Valentino’s 1922 bullfighting film and immortalized in The Savoy Cocktail Book. Freshly squeezed blood orange juice shines when in season.',
+    ingredients: [
+      { amount: 0.75, unit: 'oz', tag_id: TAG_IDS.BLENDED_SCOTCH, subs: [TAG_IDS.SCOTCH] },
+      { amount: 0.75, unit: 'oz', tag_id: TAG_IDS.CHERRY_LIQUEUR },
+      { amount: 0.75, unit: 'oz', tag_id: TAG_IDS.SWEET_VERMOUTH },
+      { amount: 0.75, unit: 'oz', tag_id: TAG_IDS.ORANGE_JUICE },
+      { amount: null, unit: 'garnish', tag_id: TAG_IDS.ORANGE_TWIST, optional: true },
+    ],
+  },
+  {
+    num: 80,
+    name: 'Rusty Nail',
+    style_tags: ['Boozy'],
+    glassware: 'Rocks Glass',
+    ice: 'Large Clear Cube',
+    instructions:
+      'Pour blended Scotch and Drambuie into a rocks glass over a large clear ice cube. Stir gently for 15–20 seconds to chill and marry the honeyed heather spices, then express a lemon twist.',
+    creator_note:
+      'A mid-century New York nightcap favorite—dial the Drambuie up or down to tune sweetness against smoky or malty Scotch.',
+    ingredients: [
+      { amount: 2.0, unit: 'oz', tag_id: TAG_IDS.BLENDED_SCOTCH, subs: [TAG_IDS.SCOTCH] },
+      { amount: 0.75, unit: 'oz', tag_id: TAG_IDS.DRAMBUIE },
+      { amount: null, unit: 'garnish', tag_id: TAG_IDS.LEMON_TWIST, optional: true },
+    ],
+  },
+  {
+    num: 81,
+    name: 'Irish Coffee',
+    style_tags: ['Hot', 'Dessert'],
+    glassware: 'Pre-Warmed Irish Coffee Mug',
+    ice: 'None (Hot)',
+    instructions:
+      'Warm a stemmed glass mug with hot water, then discard. Stir Irish whiskey, demerara syrup, and freshly brewed hot coffee together. Gently float lightly whipped (still pourable) cold heavy cream over the back of a spoon—sip the hot coffee through the cool cream.',
+    creator_note:
+      'Perfected by Joe Sheridan in Foynes and made world-famous at San Francisco’s Buena Vista Café. Never stir the cream cap into the coffee.',
+    ingredients: [
+      { amount: 1.5, unit: 'oz', tag_id: TAG_IDS.IRISH_WHISKEY, subs: [TAG_IDS.WHISKEY] },
+      { amount: 4.0, unit: 'oz', tag_id: TAG_IDS.BREWED_COFFEE },
+      { amount: 0.5, unit: 'oz', tag_id: TAG_IDS.DEMERARA_SYRUP, subs: [TAG_IDS.RICH_SIMPLE_SYRUP, TAG_IDS.SIMPLE_SYRUP] },
+      { amount: 1.0, unit: 'oz', tag_id: TAG_IDS.HEAVY_CREAM },
+    ],
+  },
+  {
+    num: 82,
+    name: 'Revolver',
+    style_tags: ['Boozy'],
+    glassware: 'Chilled Coupe',
+    ice: 'None (Up)',
+    instructions:
+      'Stir bourbon, coffee liqueur, and orange bitters with ice in a mixing glass for 25 seconds. Strain into a chilled coupe and garnish with a flamed orange peel.',
+    creator_note:
+      'Created by Jon Santer in San Francisco in 2003—a sleek, spirit-forward Manhattan riff where dark roast coffee replaces sweet vermouth.',
+    ingredients: [
+      { amount: 2.0, unit: 'oz', tag_id: TAG_IDS.BOURBON, subs: [TAG_IDS.HIGH_RYE_BOURBON, TAG_IDS.RYE_WHISKEY] },
+      { amount: 0.5, unit: 'oz', tag_id: TAG_IDS.COFFEE_LIQUEUR },
+      { amount: 2, unit: 'dashes', tag_id: TAG_IDS.ORANGE_BITTERS },
+      { amount: null, unit: 'garnish', tag_id: TAG_IDS.ORANGE_TWIST, optional: true },
+    ],
+  },
+  {
+    num: 83,
+    name: 'Brown Derby',
+    style_tags: ['Sour', 'Refreshing'],
+    glassware: 'Chilled Coupe',
+    ice: 'None (Up)',
+    instructions:
+      'Combine bourbon, fresh grapefruit juice, and honey syrup in a shaker with plenty of ice. Shake hard for 12–15 seconds until frothy and cold, then double-strain into a chilled coupe.',
+    creator_note:
+      'Born in 1930s Hollywood at the Vendôme Club and named after the iconic hat-shaped Brown Derby diner. Ruby grapefruit and floral honey make bourbon sing.',
+    ingredients: [
+      { amount: 2.0, unit: 'oz', tag_id: TAG_IDS.BOURBON },
+      { amount: 1.0, unit: 'oz', tag_id: TAG_IDS.GRAPEFRUIT_JUICE },
+      { amount: 0.5, unit: 'oz', tag_id: TAG_IDS.HONEY_SYRUP },
+    ],
+  },
+  {
+    num: 84,
+    name: 'Lion’s Tail',
+    style_tags: ['Sour', 'Boozy'],
+    glassware: 'Chilled Coupe',
+    ice: 'None (Up)',
+    instructions:
+      'Shake bourbon, allspice dram, fresh lime juice, simple syrup, and aromatic bitters vigorously with ice for 12 seconds. Double-strain into a chilled coupe.',
+    creator_note:
+      'First printed in the 1937 Café Royal Cocktail Book—a striking Prohibition-era whiskey sour lifted by Jamaican pimento (allspice) warmth and fresh lime.',
+    ingredients: [
+      { amount: 2.0, unit: 'oz', tag_id: TAG_IDS.BOURBON, subs: [TAG_IDS.RYE_WHISKEY] },
+      { amount: 0.5, unit: 'oz', tag_id: TAG_IDS.ALLSPICE_DRAM },
+      { amount: 0.5, unit: 'oz', tag_id: TAG_IDS.LIME_JUICE },
+      { amount: 0.25, unit: 'oz', tag_id: TAG_IDS.SIMPLE_SYRUP, subs: [TAG_IDS.RICH_SIMPLE_SYRUP, TAG_IDS.DEMERARA_SYRUP] },
+      { amount: 2, unit: 'dashes', tag_id: TAG_IDS.AROMATIC_BITTERS },
+    ],
+  },
+  {
+    num: 85,
+    name: 'Whiskey Highball',
+    style_tags: ['Highball', 'Refreshing', 'Light'],
+    glassware: 'Highball Glass',
+    ice: 'Spear / Standard Cubes',
+    instructions:
+      'Chill a tall highball glass and fill it completely with clear ice. Pour in cold whisky, stir briefly to chill, then tilt the glass and slowly pour very cold club soda down the side. Give one single gentle upward lift with a barspoon and express a lemon twist.',
+    creator_note:
+      'Elevated to an art form in Japanese cocktail bars—ice-cold glass, razor-sharp carbonation, and minimal agitation preserve every bubble.',
+    ingredients: [
+      { amount: 2.0, unit: 'oz', tag_id: TAG_IDS.JAPANESE_WHISKY, subs: [TAG_IDS.BLENDED_SCOTCH, TAG_IDS.BOURBON, TAG_IDS.WHISKEY] },
+      { amount: 4.0, unit: 'oz', tag_id: TAG_IDS.CLUB_SODA },
+      { amount: null, unit: 'garnish', tag_id: TAG_IDS.LEMON_TWIST, optional: true },
+    ],
+  },
+
+  // =========================================================================
+  // ESSENTIAL CANON EXPANSION — GIN
+  // =========================================================================
+  {
+    num: 86,
+    name: 'Gin & Tonic',
+    style_tags: ['Highball', 'Refreshing', 'Bitter', 'Light'],
+    glassware: 'Highball Glass',
+    ice: 'Standard Cubes',
+    instructions:
+      'Fill a chilled highball glass to the brim with large ice cubes. Pour London dry gin over the ice, top with cold crisp tonic water, give one gentle lift, and garnish with a fresh lime wheel or wedge.',
+    creator_note:
+      'Simple perfection when the tonic is freshly opened and fridge-cold. A 1:2 gin-to-tonic ratio keeps botanicals bright and quinine crisp.',
+    ingredients: [
+      { amount: 2.0, unit: 'oz', tag_id: TAG_IDS.LONDON_DRY_GIN, subs: [TAG_IDS.GIN] },
+      { amount: 4.0, unit: 'oz', tag_id: TAG_IDS.TONIC_WATER },
+      { amount: null, unit: 'garnish', tag_id: TAG_IDS.LIME_WHEEL, optional: true },
+    ],
+  },
+  {
+    num: 87,
+    name: 'Gin Fizz',
+    style_tags: ['Highball', 'Sour', 'Refreshing'],
+    glassware: 'Collins Glass',
+    ice: 'None (Served Up with Soda)',
+    instructions:
+      'Combine gin, fresh lemon juice, simple syrup, and optional egg white (for a Silver Fizz) in a shaker. Dry shake 10 seconds if using egg white, then shake hard with ice for 12 seconds. Strain into an un-iced chilled Collins glass and top with cold club soda.',
+    creator_note:
+      'Unlike a Tom Collins, a true 19th-century Fizz is shaken, strained neat without ice, and topped with crisp soda so it drinks fast and effervescent.',
+    ingredients: [
+      { amount: 2.0, unit: 'oz', tag_id: TAG_IDS.LONDON_DRY_GIN, subs: [TAG_IDS.OLD_TOM_GIN, TAG_IDS.GIN] },
+      { amount: 1.0, unit: 'oz', tag_id: TAG_IDS.LEMON_JUICE },
+      { amount: 0.75, unit: 'oz', tag_id: TAG_IDS.SIMPLE_SYRUP, subs: [TAG_IDS.RICH_SIMPLE_SYRUP] },
+      { amount: 0.5, unit: 'oz', tag_id: TAG_IDS.EGG_WHITE, optional: true },
+      { amount: 2.0, unit: 'oz', tag_id: TAG_IDS.CLUB_SODA },
+    ],
+  },
+  {
+    num: 88,
+    name: 'Ramos Gin Fizz',
+    style_tags: ['Sour', 'Dessert', 'Refreshing'],
+    glassware: 'Collins Glass',
+    ice: 'None (Soufflé Foam)',
+    instructions:
+      'Add gin, lemon juice, lime juice, simple syrup, heavy cream, egg white, and orange flower water to a shaker. Dry shake vigorously for 20–30 seconds, add ice and shake hard for 1–2 minutes until silky and deeply emulsified. Strain into a chilled Collins glass, rest 1 minute, then slowly pour cold club soda down the center to lift the meringue collar above the rim.',
+    creator_note:
+      'Henry C. Ramos’s 1888 New Orleans masterpiece—drinks like an airy orange-blossom creamsicle cloud.',
+    ingredients: [
+      { amount: 2.0, unit: 'oz', tag_id: TAG_IDS.OLD_TOM_GIN, subs: [TAG_IDS.LONDON_DRY_GIN, TAG_IDS.GIN] },
+      { amount: 0.5, unit: 'oz', tag_id: TAG_IDS.LEMON_JUICE },
+      { amount: 0.5, unit: 'oz', tag_id: TAG_IDS.LIME_JUICE },
+      { amount: 0.75, unit: 'oz', tag_id: TAG_IDS.SIMPLE_SYRUP, subs: [TAG_IDS.RICH_SIMPLE_SYRUP] },
+      { amount: 1.0, unit: 'oz', tag_id: TAG_IDS.HEAVY_CREAM },
+      { amount: 0.75, unit: 'oz', tag_id: TAG_IDS.EGG_WHITE },
+      { amount: 3, unit: 'drops', tag_id: TAG_IDS.ORANGE_FLOWER_WATER },
+      { amount: 2.0, unit: 'oz', tag_id: TAG_IDS.CLUB_SODA },
+    ],
+  },
+  {
+    num: 89,
+    name: 'Southside',
+    style_tags: ['Sour', 'Refreshing'],
+    glassware: 'Chilled Coupe',
+    ice: 'None (Up)',
+    instructions:
+      'Combine gin, fresh lime juice, simple syrup, and fresh mint leaves in a shaker tin. Add plenty of ice and shake vigorously for 12 seconds—the ice naturally bruises the mint. Double-strain into a chilled coupe and float a crisp mint leaf.',
+    creator_note:
+      'Think of it as a shaken gin Mojito served up—or a mint-lifted Gimlet. Legend ties it to New York’s 21 Club and Chicago’s South Side.',
+    ingredients: [
+      { amount: 2.0, unit: 'oz', tag_id: TAG_IDS.LONDON_DRY_GIN, subs: [TAG_IDS.GIN] },
+      { amount: 0.75, unit: 'oz', tag_id: TAG_IDS.LIME_JUICE },
+      { amount: 0.75, unit: 'oz', tag_id: TAG_IDS.SIMPLE_SYRUP, subs: [TAG_IDS.RICH_SIMPLE_SYRUP] },
+      { amount: 8, unit: 'leaves', tag_id: TAG_IDS.MINT },
+    ],
+  },
+  {
+    num: 90,
+    name: 'White Lady',
+    style_tags: ['Sour', 'Refreshing'],
+    glassware: 'Chilled Coupe',
+    ice: 'None (Up)',
+    instructions:
+      'Combine gin, Cointreau, fresh lemon juice, simple syrup, and optional egg white in a shaker. Dry shake 10 seconds if using egg white, then shake hard with ice for 12 seconds. Double-strain into a chilled coupe and express a lemon twist.',
+    creator_note:
+      'Harry MacElhone’s 1920s Paris creation at Harry’s New York Bar—effectively a gin Sidecar with silky citrus snap.',
+    ingredients: [
+      { amount: 1.5, unit: 'oz', tag_id: TAG_IDS.LONDON_DRY_GIN, subs: [TAG_IDS.GIN] },
+      { amount: 0.75, unit: 'oz', tag_id: TAG_IDS.COINTREAU, subs: [TAG_IDS.DRY_CURACAO, TAG_IDS.ORANGE_LIQUEUR] },
+      { amount: 0.75, unit: 'oz', tag_id: TAG_IDS.LEMON_JUICE },
+      { amount: 0.25, unit: 'oz', tag_id: TAG_IDS.SIMPLE_SYRUP, subs: [TAG_IDS.RICH_SIMPLE_SYRUP] },
+      { amount: 0.5, unit: 'oz', tag_id: TAG_IDS.EGG_WHITE, optional: true },
+      { amount: null, unit: 'garnish', tag_id: TAG_IDS.LEMON_TWIST, optional: true },
+    ],
+  },
+  {
+    num: 91,
+    name: 'Saturn',
+    style_tags: ['Sour', 'Refreshing'],
+    glassware: 'Double Rocks',
+    ice: 'Crushed / Pebble Ice',
+    instructions:
+      'Combine gin, fresh lemon juice, passion fruit syrup, orgeat, and falernum in a shaker with crushed ice (or flash-blend briefly). Whip-shake for 10 seconds and dump unstrained into a double rocks glass, topping with fresh crushed ice.',
+    creator_note:
+      'Popo Galsini’s 1967 IBA championship winner—one of the all-time great gin-based tiki cocktails, bright with passion fruit, almond, and warm clove.',
+    ingredients: [
+      { amount: 1.5, unit: 'oz', tag_id: TAG_IDS.LONDON_DRY_GIN, subs: [TAG_IDS.GIN] },
+      { amount: 0.75, unit: 'oz', tag_id: TAG_IDS.LEMON_JUICE },
+      { amount: 0.5, unit: 'oz', tag_id: TAG_IDS.PASSION_FRUIT_SYRUP },
+      { amount: 0.25, unit: 'oz', tag_id: TAG_IDS.ORGEAT },
+      { amount: 0.25, unit: 'oz', tag_id: TAG_IDS.FALERNUM },
+    ],
+  },
+  {
+    num: 92,
+    name: 'Bijou',
+    style_tags: ['Boozy'],
+    glassware: 'Nick & Nora',
+    ice: 'None (Up)',
+    instructions:
+      'Stir London dry gin, sweet vermouth, Green Chartreuse, and orange bitters over ice for 25–30 seconds until crystalline and deeply chilled. Strain into a chilled Nick & Nora and garnish with a cherry or lemon twist.',
+    creator_note:
+      'Harry Johnson’s 1890s “jewel” cocktail—diamond (gin), emerald (Chartreuse), and ruby (sweet vermouth)—modernized slightly from equal parts so the gin stays crisp.',
+    ingredients: [
+      { amount: 1.5, unit: 'oz', tag_id: TAG_IDS.LONDON_DRY_GIN, subs: [TAG_IDS.PLYMOUTH_GIN, TAG_IDS.GIN] },
+      { amount: 1.0, unit: 'oz', tag_id: TAG_IDS.SWEET_VERMOUTH },
+      { amount: 0.75, unit: 'oz', tag_id: TAG_IDS.GREEN_CHARTREUSE },
+      { amount: 2, unit: 'dashes', tag_id: TAG_IDS.ORANGE_BITTERS },
+      { amount: null, unit: 'garnish', tag_id: TAG_IDS.LUXARDO_CHERRY, optional: true },
+    ],
+  },
+  {
+    num: 93,
+    name: 'Singapore Sling',
+    style_tags: ['Highball', 'Refreshing', 'Sour'],
+    glassware: 'Collins Glass',
+    ice: 'Standard Cubes',
+    instructions:
+      'Combine gin, cherry liqueur, Cointreau, Bénédictine, pineapple juice, fresh lime juice, grenadine, and aromatic bitters in a shaker with ice. Shake briskly for 12 seconds until frothy, strain into an ice-filled Collins glass, and garnish with a cherry.',
+    creator_note:
+      'Raffles Hotel’s famed early-1900s house spec—complex herbal Bénédictine and tart cherry Heering keep the tropical pineapple balanced.',
+    ingredients: [
+      { amount: 1.5, unit: 'oz', tag_id: TAG_IDS.LONDON_DRY_GIN, subs: [TAG_IDS.GIN] },
+      { amount: 0.5, unit: 'oz', tag_id: TAG_IDS.CHERRY_LIQUEUR },
+      { amount: 0.25, unit: 'oz', tag_id: TAG_IDS.COINTREAU, subs: [TAG_IDS.DRY_CURACAO, TAG_IDS.ORANGE_LIQUEUR] },
+      { amount: 0.25, unit: 'oz', tag_id: TAG_IDS.BENEDICTINE },
+      { amount: 2.0, unit: 'oz', tag_id: TAG_IDS.PINEAPPLE_JUICE },
+      { amount: 0.5, unit: 'oz', tag_id: TAG_IDS.LIME_JUICE },
+      { amount: 0.25, unit: 'oz', tag_id: TAG_IDS.GRENADINE },
+      { amount: 1, unit: 'dash', tag_id: TAG_IDS.AROMATIC_BITTERS },
+      { amount: null, unit: 'garnish', tag_id: TAG_IDS.LUXARDO_CHERRY, optional: true },
+    ],
+  },
+  {
+    num: 94,
+    name: 'Gin Basil Smash',
+    style_tags: ['Sour', 'Refreshing'],
+    glassware: 'Rocks Glass',
+    ice: 'Large Clear Cube',
+    instructions:
+      'Muddle a generous handful of fresh sweet basil leaves firmly with fresh lemon juice and simple syrup in a shaker tin. Add gin and plenty of ice, shake hard for 12 seconds to draw out vivid emerald color, and double-strain over fresh ice in a rocks glass.',
+    creator_note:
+      'Invented by Jörg Meyer at Le Lion in Hamburg in 2008—vibrant, garden-green, and irresistibly aromatic.',
+    ingredients: [
+      { amount: 2.0, unit: 'oz', tag_id: TAG_IDS.LONDON_DRY_GIN, subs: [TAG_IDS.GIN] },
+      { amount: 0.75, unit: 'oz', tag_id: TAG_IDS.LEMON_JUICE },
+      { amount: 0.75, unit: 'oz', tag_id: TAG_IDS.SIMPLE_SYRUP, subs: [TAG_IDS.RICH_SIMPLE_SYRUP] },
+      { amount: 10, unit: 'leaves', tag_id: TAG_IDS.BASIL },
+    ],
+  },
+
+  // =========================================================================
+  // ESSENTIAL CANON EXPANSION — RUM & CANE SPIRITS
+  // =========================================================================
+  {
+    num: 95,
+    name: 'Piña Colada',
+    style_tags: ['Dessert', 'Refreshing'],
+    glassware: 'Goblet / Hurricane',
+    ice: 'Crushed / Blended Ice',
+    instructions:
+      'Combine white or lightly aged rum, cream of coconut, pineapple juice, and a squeeze of fresh lime juice with crushed ice in a shaker (or blend briefly with 1 cup crushed ice until slushy). Pour into a chilled goblet and garnish with a cherry or pineapple frond.',
+    creator_note:
+      'San Juan’s national drink—adding ½ oz of fresh lime juice keeps the lush coconut and pineapple bright rather than cloying.',
+    ingredients: [
+      { amount: 2.0, unit: 'oz', tag_id: TAG_IDS.WHITE_RUM, subs: [TAG_IDS.AGED_RUM, TAG_IDS.RUM] },
+      { amount: 1.5, unit: 'oz', tag_id: TAG_IDS.CREAM_OF_COCONUT },
+      { amount: 2.0, unit: 'oz', tag_id: TAG_IDS.PINEAPPLE_JUICE },
+      { amount: 0.5, unit: 'oz', tag_id: TAG_IDS.LIME_JUICE },
+      { amount: null, unit: 'garnish', tag_id: TAG_IDS.LUXARDO_CHERRY, optional: true },
+    ],
+  },
+  {
+    num: 96,
+    name: 'Cuba Libre',
+    style_tags: ['Highball', 'Refreshing'],
+    glassware: 'Highball Glass',
+    ice: 'Standard Cubes',
+    instructions:
+      'Fill a highball glass with ice. Squeeze fresh lime juice over the ice, add rum, top with cold cola, stir gently once, and garnish with a lime wheel.',
+    creator_note:
+      'Fresh lime juice is what separates a true Cuba Libre from a plain Rum & Coke—it cuts the cola’s sweetness and wakes up the rum.',
+    ingredients: [
+      { amount: 2.0, unit: 'oz', tag_id: TAG_IDS.WHITE_RUM, subs: [TAG_IDS.AGED_RUM, TAG_IDS.RUM] },
+      { amount: 0.5, unit: 'oz', tag_id: TAG_IDS.LIME_JUICE },
+      { amount: 4.0, unit: 'oz', tag_id: TAG_IDS.COLA },
+      { amount: null, unit: 'garnish', tag_id: TAG_IDS.LIME_WHEEL, optional: true },
+    ],
+  },
+  {
+    num: 97,
+    name: 'Zombie',
+    style_tags: ['Boozy', 'Sour', 'Refreshing'],
+    glassware: 'Tiki Mug / Collins',
+    ice: 'Crushed / Pebble Ice',
+    instructions:
+      'Combine Jamaican rum, aged rum, overproof rum, lime juice, grapefruit juice, cinnamon syrup, falernum, grenadine, aromatic bitters, and absinthe with crushed ice in a tin. Whip-shake hard (or flash-blend 5 seconds), pour unstrained into a tall tiki mug or Collins glass, top with crushed ice, and crown with a mint bouquet.',
+    creator_note:
+      'Don the Beachcomber’s legendary 1934 three-rum powerhouse (limit two per guest!). Donn’s Mix is grapefruit juice + cinnamon syrup.',
+    ingredients: [
+      { amount: 1.5, unit: 'oz', tag_id: TAG_IDS.JAMAICAN_RUM, subs: [TAG_IDS.AGED_RUM] },
+      { amount: 1.5, unit: 'oz', tag_id: TAG_IDS.AGED_RUM, subs: [TAG_IDS.DEMERARA_RUM, TAG_IDS.RUM] },
+      { amount: 1.0, unit: 'oz', tag_id: TAG_IDS.OVERPROOF_RUM },
+      { amount: 0.75, unit: 'oz', tag_id: TAG_IDS.LIME_JUICE },
+      { amount: 0.5, unit: 'oz', tag_id: TAG_IDS.GRAPEFRUIT_JUICE },
+      { amount: 0.25, unit: 'oz', tag_id: TAG_IDS.CINNAMON_SYRUP },
+      { amount: 0.5, unit: 'oz', tag_id: TAG_IDS.FALERNUM },
+      { amount: 0.125, unit: 'oz', tag_id: TAG_IDS.GRENADINE },
+      { amount: 2, unit: 'dashes', tag_id: TAG_IDS.AROMATIC_BITTERS },
+      { amount: 6, unit: 'drops', tag_id: TAG_IDS.ABSINTHE },
+      { amount: null, unit: 'garnish', tag_id: TAG_IDS.MINT, optional: true },
+    ],
+  },
+  {
+    num: 98,
+    name: 'Hurricane',
+    style_tags: ['Sour', 'Refreshing'],
+    glassware: 'Goblet / Hurricane',
+    ice: 'Crushed / Standard Cubes',
+    instructions:
+      'Shake dark or Jamaican rum, fresh lemon juice, and passion fruit syrup vigorously with ice for 12 seconds. Strain into a chilled goblet or hurricane glass filled with fresh ice and garnish with an orange twist and cherry.',
+    creator_note:
+      'Pat O’Brien’s 1940s New Orleans classic restored to its real three-ingredient glory—no neon-red mix, just bold rum, tart lemon, and lush passion fruit.',
+    ingredients: [
+      { amount: 2.0, unit: 'oz', tag_id: TAG_IDS.DARK_RUM, subs: [TAG_IDS.JAMAICAN_RUM, TAG_IDS.AGED_RUM] },
+      { amount: 1.0, unit: 'oz', tag_id: TAG_IDS.LEMON_JUICE },
+      { amount: 1.0, unit: 'oz', tag_id: TAG_IDS.PASSION_FRUIT_SYRUP },
+      { amount: null, unit: 'garnish', tag_id: TAG_IDS.ORANGE_TWIST, optional: true },
+      { amount: null, unit: 'garnish', tag_id: TAG_IDS.LUXARDO_CHERRY, optional: true },
+    ],
+  },
+  {
+    num: 99,
+    name: 'Caipirinha',
+    style_tags: ['Sour', 'Refreshing'],
+    glassware: 'Rocks Glass',
+    ice: 'Crushed / Standard Cubes',
+    instructions:
+      'Muddle half a lime cut into wedges with rich simple syrup (or 2 tsp superfine sugar) in a rocks glass to release both juice and aromatic peel oils. Pour in cachaça, fill with cracked ice, and stir briskly from the bottom up.',
+    creator_note:
+      'Brazil’s national cocktail—unaged sugarcane cachaça brings grassy, tropical snap that pairs effortlessly with bright muddled lime.',
+    ingredients: [
+      { amount: 2.0, unit: 'oz', tag_id: TAG_IDS.CACHACA },
+      { amount: 0.75, unit: 'oz', tag_id: TAG_IDS.LIME_JUICE },
+      { amount: 0.5, unit: 'oz', tag_id: TAG_IDS.RICH_SIMPLE_SYRUP, subs: [TAG_IDS.CANE_SYRUP, TAG_IDS.SIMPLE_SYRUP] },
+      { amount: null, unit: 'garnish', tag_id: TAG_IDS.LIME_WHEEL, optional: true },
+    ],
+  },
+  {
+    num: 100,
+    name: 'Ti’ Punch',
+    style_tags: ['Boozy', 'Refreshing'],
+    glassware: 'Rocks Glass',
+    ice: 'None (Neat or 1 Cube)',
+    instructions:
+      'Squeeze a coin-sized lime disc (peel with a touch of flesh) into a small rocks glass and drop it in. Add cane syrup, stir briefly with a swizzle stick or spoon, pour in rhum agricole, and stir again. Traditionally served neat at room temperature or with a single ice cube.',
+    creator_note:
+      'The daily ritual of Martinique and Guadeloupe—“chacun prépare sa propre mort” (each prepares their own). Fresh-pressed cane-juice rhum agricole is essential.',
+    ingredients: [
+      { amount: 2.0, unit: 'oz', tag_id: TAG_IDS.RHUM_AGRICOLE },
+      { amount: 0.25, unit: 'oz', tag_id: TAG_IDS.CANE_SYRUP, subs: [TAG_IDS.RICH_SIMPLE_SYRUP, TAG_IDS.DEMERARA_SYRUP, TAG_IDS.SIMPLE_SYRUP] },
+      { amount: 0.25, unit: 'oz', tag_id: TAG_IDS.LIME_JUICE },
+    ],
+  },
+  {
+    num: 101,
+    name: 'Planter’s Punch',
+    style_tags: ['Sour', 'Refreshing', 'Boozy'],
+    glassware: 'Collins Glass',
+    ice: 'Crushed / Pebble Ice',
+    instructions:
+      'Combine Jamaican rum, fresh lime juice, demerara syrup, allspice dram, and aromatic bitters in a shaker with ice. Shake hard for 10 seconds, strain into a Collins glass packed with crushed ice, and garnish with a generous mint sprig.',
+    creator_note:
+      'Guided by the old Caribbean rhyme—“one of sour, two of sweet, three of strong, four of weak”—this Smuggler’s Cove-inspired spec balances funky Jamaican rum with pimento spice.',
+    ingredients: [
+      { amount: 3.0, unit: 'oz', tag_id: TAG_IDS.JAMAICAN_RUM, subs: [TAG_IDS.DARK_RUM, TAG_IDS.AGED_RUM] },
+      { amount: 1.0, unit: 'oz', tag_id: TAG_IDS.LIME_JUICE },
+      { amount: 0.75, unit: 'oz', tag_id: TAG_IDS.DEMERARA_SYRUP, subs: [TAG_IDS.RICH_SIMPLE_SYRUP, TAG_IDS.SIMPLE_SYRUP] },
+      { amount: 0.25, unit: 'oz', tag_id: TAG_IDS.ALLSPICE_DRAM },
+      { amount: 2, unit: 'dashes', tag_id: TAG_IDS.AROMATIC_BITTERS },
+      { amount: null, unit: 'garnish', tag_id: TAG_IDS.MINT, optional: true },
+    ],
+  },
+  {
+    num: 102,
+    name: 'El Presidente',
+    style_tags: ['Boozy'],
+    glassware: 'Nick & Nora',
+    ice: 'None (Up)',
+    instructions:
+      'Stir lightly aged or white rum, blanc vermouth, dry curaçao, and a barspoon of real pomegranate grenadine over ice for 25 seconds. Strain into a chilled Nick & Nora and express an orange peel.',
+    creator_note:
+      'Havana’s glamorous 1920s aristocrat—floral blanc vermouth (like Dolin Blanc or Comoz) gives it the authentic golden-pink elegance.',
+    ingredients: [
+      { amount: 1.5, unit: 'oz', tag_id: TAG_IDS.WHITE_RUM, subs: [TAG_IDS.AGED_RUM, TAG_IDS.RUM] },
+      { amount: 0.75, unit: 'oz', tag_id: TAG_IDS.BLANC_VERMOUTH, subs: [TAG_IDS.DRY_VERMOUTH] },
+      { amount: 0.25, unit: 'oz', tag_id: TAG_IDS.DRY_CURACAO, subs: [TAG_IDS.ORANGE_LIQUEUR] },
+      { amount: 0.125, unit: 'oz', tag_id: TAG_IDS.GRENADINE },
+      { amount: null, unit: 'garnish', tag_id: TAG_IDS.ORANGE_TWIST, optional: true },
+    ],
+  },
+  {
+    num: 103,
+    name: 'Corn ’n’ Oil',
+    style_tags: ['Boozy', 'Refreshing'],
+    glassware: 'Rocks Glass',
+    ice: 'Crushed / Standard Cubes',
+    instructions:
+      'Pour falernum and optional fresh lime juice into a rocks glass packed with crushed ice. Float rich dark or aged Barbados rum over the top, dash generously with aromatic bitters, stir gently before sipping, and garnish with a lime wheel.',
+    creator_note:
+      'A quintessential Barbadian rum-shop classic—clove-spiced falernum and dark molasses-aged rum swirl together like its namesake.',
+    ingredients: [
+      { amount: 2.0, unit: 'oz', tag_id: TAG_IDS.DARK_RUM, subs: [TAG_IDS.AGED_RUM, TAG_IDS.DEMERARA_RUM] },
+      { amount: 0.5, unit: 'oz', tag_id: TAG_IDS.FALERNUM },
+      { amount: 0.25, unit: 'oz', tag_id: TAG_IDS.LIME_JUICE, optional: true },
+      { amount: 3, unit: 'dashes', tag_id: TAG_IDS.AROMATIC_BITTERS },
+      { amount: null, unit: 'garnish', tag_id: TAG_IDS.LIME_WHEEL, optional: true },
+    ],
+  },
+  {
+    num: 104,
+    name: 'Hotel Nacional Special',
+    style_tags: ['Sour', 'Refreshing'],
+    glassware: 'Chilled Coupe',
+    ice: 'None (Up)',
+    instructions:
+      'Combine white or lightly aged Cuban-style rum, apricot liqueur, fresh pineapple juice, fresh lime juice, and simple syrup in a shaker with ice. Shake hard for 12–15 seconds until frothy and double-strain into a chilled coupe.',
+    creator_note:
+      'Created in 1930s Havana at the iconic Hotel Nacional—silky pineapple foam meets orchard-ripe apricot and crisp lime.',
+    ingredients: [
+      { amount: 1.5, unit: 'oz', tag_id: TAG_IDS.WHITE_RUM, subs: [TAG_IDS.AGED_RUM, TAG_IDS.RUM] },
+      { amount: 0.5, unit: 'oz', tag_id: TAG_IDS.APRICOT_LIQUEUR },
+      { amount: 1.0, unit: 'oz', tag_id: TAG_IDS.PINEAPPLE_JUICE },
+      { amount: 0.5, unit: 'oz', tag_id: TAG_IDS.LIME_JUICE },
+      { amount: 0.25, unit: 'oz', tag_id: TAG_IDS.SIMPLE_SYRUP, subs: [TAG_IDS.RICH_SIMPLE_SYRUP] },
+    ],
+  },
+  {
+    num: 105,
+    name: 'Queen’s Park Swizzle',
+    style_tags: ['Sour', 'Refreshing'],
+    glassware: 'Collins Glass',
+    ice: 'Crushed / Pebble Ice',
+    instructions:
+      'Gently press fresh mint leaves with demerara syrup and fresh lime juice in the bottom of a Collins glass. Add Demerara rum, pack tightly with crushed ice, and swizzle rapidly until the outside of the glass frosts. Top with more crushed ice, float 4–6 dashes of aromatic bitters on top, and garnish with a mint sprig.',
+    creator_note:
+      'Trinidad’s grand 1920s swizzle from the Queen’s Park Hotel—often called the Mojito’s richer, spice-crowned big sibling.',
+    ingredients: [
+      { amount: 2.0, unit: 'oz', tag_id: TAG_IDS.DEMERARA_RUM, subs: [TAG_IDS.DARK_RUM, TAG_IDS.AGED_RUM] },
+      { amount: 0.75, unit: 'oz', tag_id: TAG_IDS.LIME_JUICE },
+      { amount: 0.5, unit: 'oz', tag_id: TAG_IDS.DEMERARA_SYRUP, subs: [TAG_IDS.RICH_SIMPLE_SYRUP, TAG_IDS.SIMPLE_SYRUP] },
+      { amount: 8, unit: 'leaves', tag_id: TAG_IDS.MINT },
+      { amount: 4, unit: 'dashes', tag_id: TAG_IDS.AROMATIC_BITTERS },
+    ],
+  },
+  {
+    num: 106,
+    name: 'Navy Grog',
+    style_tags: ['Boozy', 'Sour', 'Refreshing'],
+    glassware: 'Double Rocks / Tiki Mug',
+    ice: 'Crushed / Ice Cone',
+    instructions:
+      'Combine Jamaican rum, Demerara rum, white rum, fresh lime juice, grapefruit juice, honey syrup, and allspice dram in a shaker with ice. Shake hard (or flash-blend with crushed ice) and strain into a double rocks glass packed with crushed ice. Garnish with a mint sprig.',
+    creator_note:
+      'Don the Beachcomber’s 1941 three-rum salute to the Royal Navy—layered rum complexity lifted by tart grapefruit, floral honey, and pimento.',
+    ingredients: [
+      { amount: 1.0, unit: 'oz', tag_id: TAG_IDS.JAMAICAN_RUM, subs: [TAG_IDS.AGED_RUM] },
+      { amount: 1.0, unit: 'oz', tag_id: TAG_IDS.DEMERARA_RUM, subs: [TAG_IDS.DARK_RUM] },
+      { amount: 1.0, unit: 'oz', tag_id: TAG_IDS.WHITE_RUM, subs: [TAG_IDS.RUM] },
+      { amount: 0.75, unit: 'oz', tag_id: TAG_IDS.LIME_JUICE },
+      { amount: 0.75, unit: 'oz', tag_id: TAG_IDS.GRAPEFRUIT_JUICE },
+      { amount: 0.75, unit: 'oz', tag_id: TAG_IDS.HONEY_SYRUP },
+      { amount: 0.25, unit: 'oz', tag_id: TAG_IDS.ALLSPICE_DRAM, optional: true },
+      { amount: null, unit: 'garnish', tag_id: TAG_IDS.MINT, optional: true },
+    ],
+  },
+
+  // =========================================================================
+  // ESSENTIAL CANON EXPANSION — AGAVE (TEQUILA & MEZCAL)
+  // =========================================================================
+  {
+    num: 107,
+    name: 'Tequila Sunrise',
+    style_tags: ['Highball', 'Refreshing', 'Light'],
+    glassware: 'Highball Glass',
+    ice: 'Standard Cubes',
+    instructions:
+      'Fill a highball glass with ice, pour in blanco tequila and freshly squeezed orange juice, and stir to chill. Slowly pour grenadine down the inside edge of the glass so it sinks and blooms upward into a crimson-to-gold gradient. Garnish with a cherry and orange twist.',
+    creator_note:
+      'Reborn in the 1970s at Sausalito’s Trident bar—freshly squeezed orange juice and real pomegranate grenadine transform it from diner nostalgia into a genuine treat.',
+    ingredients: [
+      { amount: 2.0, unit: 'oz', tag_id: TAG_IDS.BLANCO_TEQUILA, subs: [TAG_IDS.TEQUILA] },
+      { amount: 4.0, unit: 'oz', tag_id: TAG_IDS.ORANGE_JUICE },
+      { amount: 0.5, unit: 'oz', tag_id: TAG_IDS.GRENADINE },
+      { amount: null, unit: 'garnish', tag_id: TAG_IDS.ORANGE_TWIST, optional: true },
+      { amount: null, unit: 'garnish', tag_id: TAG_IDS.LUXARDO_CHERRY, optional: true },
+    ],
+  },
+  {
+    num: 108,
+    name: 'Ranch Water',
+    style_tags: ['Highball', 'Refreshing', 'Light'],
+    glassware: 'Highball Glass',
+    ice: 'Standard Cubes',
+    instructions:
+      'Fill a tall highball glass with ice. Pour in blanco tequila and freshly squeezed lime juice, then top with ice-cold sparkling mineral water (Topo Chico is the West Texas standard). Give one brief lift and garnish with a lime wheel.',
+    creator_note:
+      'West Texas’s bone-dry desert cooler—zero added sugar, maximum mineral fizz, and bright agave character.',
+    ingredients: [
+      { amount: 2.0, unit: 'oz', tag_id: TAG_IDS.BLANCO_TEQUILA, subs: [TAG_IDS.REPOSADO_TEQUILA, TAG_IDS.TEQUILA] },
+      { amount: 0.75, unit: 'oz', tag_id: TAG_IDS.LIME_JUICE },
+      { amount: 4.0, unit: 'oz', tag_id: TAG_IDS.CLUB_SODA },
+      { amount: null, unit: 'garnish', tag_id: TAG_IDS.LIME_WHEEL, optional: true },
+    ],
+  },
+  {
+    num: 109,
+    name: 'El Diablo',
+    style_tags: ['Highball', 'Refreshing'],
+    glassware: 'Collins Glass',
+    ice: 'Standard Cubes',
+    instructions:
+      'Shake reposado tequila, crème de cassis, and fresh lime juice briefly with ice (or build directly over ice in a Collins glass). Strain over fresh ice, top with spicy ginger beer, and garnish with a lime wheel.',
+    creator_note:
+      'Trader Vic’s 1946 tequila-and-blackcurrant buck—deep berry richness collides with earthy agave and fiery ginger.',
+    ingredients: [
+      { amount: 1.5, unit: 'oz', tag_id: TAG_IDS.REPOSADO_TEQUILA, subs: [TAG_IDS.BLANCO_TEQUILA, TAG_IDS.TEQUILA] },
+      { amount: 0.5, unit: 'oz', tag_id: TAG_IDS.CREME_DE_CASSIS },
+      { amount: 0.5, unit: 'oz', tag_id: TAG_IDS.LIME_JUICE },
+      { amount: 3.0, unit: 'oz', tag_id: TAG_IDS.GINGER_BEER },
+      { amount: null, unit: 'garnish', tag_id: TAG_IDS.LIME_WHEEL, optional: true },
+    ],
+  },
+  {
+    num: 110,
+    name: 'Mexican Firing Squad',
+    style_tags: ['Sour', 'Refreshing'],
+    glassware: 'Rocks Glass',
+    ice: 'Standard Cubes',
+    instructions:
+      'Combine blanco tequila, fresh lime juice, real pomegranate grenadine, and a bold hand of aromatic bitters in a shaker with ice. Shake briskly for 12 seconds, strain over fresh ice in a rocks glass, and garnish with a lime wheel.',
+    creator_note:
+      'Recorded by Charles H. Baker Jr. in 1937 at Mexico City’s La Cucaracha bar—tart pomegranate and clove-heavy Angostura make this a cousin of the Margarita.',
+    ingredients: [
+      { amount: 2.0, unit: 'oz', tag_id: TAG_IDS.BLANCO_TEQUILA, subs: [TAG_IDS.REPOSADO_TEQUILA, TAG_IDS.TEQUILA] },
+      { amount: 0.75, unit: 'oz', tag_id: TAG_IDS.LIME_JUICE },
+      { amount: 0.75, unit: 'oz', tag_id: TAG_IDS.GRENADINE },
+      { amount: 4, unit: 'dashes', tag_id: TAG_IDS.AROMATIC_BITTERS },
+      { amount: null, unit: 'garnish', tag_id: TAG_IDS.LIME_WHEEL, optional: true },
+    ],
+  },
+  {
+    num: 111,
+    name: 'Rosita',
+    style_tags: ['Boozy', 'Bitter'],
+    glassware: 'Rocks Glass',
+    ice: 'Large Clear Cube',
+    instructions:
+      'Stir reposado tequila, sweet vermouth, dry vermouth, Campari, and a dash of aromatic bitters in a mixing glass with ice for 25 seconds. Strain over a large ice cube and express a lemon twist.',
+    creator_note:
+      'A split-vermouth agave Negroni first published in Gary Regan’s The Joy of Mixology—the dry vermouth keeps the bitter Campari crisp against oak-kissed tequila.',
+    ingredients: [
+      { amount: 1.5, unit: 'oz', tag_id: TAG_IDS.REPOSADO_TEQUILA, subs: [TAG_IDS.BLANCO_TEQUILA, TAG_IDS.TEQUILA] },
+      { amount: 0.5, unit: 'oz', tag_id: TAG_IDS.SWEET_VERMOUTH },
+      { amount: 0.5, unit: 'oz', tag_id: TAG_IDS.DRY_VERMOUTH },
+      { amount: 0.5, unit: 'oz', tag_id: TAG_IDS.CAMPARI },
+      { amount: 1, unit: 'dash', tag_id: TAG_IDS.AROMATIC_BITTERS },
+      { amount: null, unit: 'garnish', tag_id: TAG_IDS.LEMON_TWIST, optional: true },
+    ],
+  },
+
+  // =========================================================================
+  // ESSENTIAL CANON EXPANSION — BRANDY & COGNAC
+  // =========================================================================
+  {
+    num: 112,
+    name: 'Brandy Alexander',
+    style_tags: ['Dessert'],
+    glassware: 'Chilled Coupe',
+    ice: 'None (Up)',
+    instructions:
+      'Combine Cognac, dark crème de cacao, and heavy cream in a shaker with plenty of ice. Shake vigorously for 15 seconds until frothy and silky cold, strain into a chilled coupe, and dust with freshly grated nutmeg.',
+    creator_note:
+      'Evolved from the earlier gin Alexander in the 1920s—velvety dark chocolate, warm grape brandy, and fresh nutmeg make it the archetypal after-dinner drink.',
+    ingredients: [
+      { amount: 1.5, unit: 'oz', tag_id: TAG_IDS.COGNAC, subs: [TAG_IDS.BRANDY] },
+      { amount: 1.0, unit: 'oz', tag_id: TAG_IDS.CREME_DE_CACAO },
+      { amount: 1.0, unit: 'oz', tag_id: TAG_IDS.HEAVY_CREAM },
+      { amount: null, unit: 'garnish', tag_id: TAG_IDS.NUTMEG, optional: true },
+    ],
+  },
+  {
+    num: 113,
+    name: 'Stinger',
+    style_tags: ['Boozy', 'Dessert'],
+    glassware: 'Rocks Glass',
+    ice: 'Crushed Ice',
+    instructions:
+      'Combine Cognac and white crème de menthe in a shaker with ice. Shake briskly for 10 seconds (or stir for a silkier texture) and strain over finely crushed ice in a rocks glass. Garnish with a fresh mint sprig.',
+    creator_note:
+      'A glittering Gilded Age New York digestif—cool peppermint lifts rich oak-aged Cognac into a crisp nightcap.',
+    ingredients: [
+      { amount: 2.0, unit: 'oz', tag_id: TAG_IDS.COGNAC, subs: [TAG_IDS.BRANDY] },
+      { amount: 0.75, unit: 'oz', tag_id: TAG_IDS.CREME_DE_MENTHE },
+      { amount: null, unit: 'garnish', tag_id: TAG_IDS.MINT, optional: true },
+    ],
+  },
+  {
+    num: 114,
+    name: 'Between the Sheets',
+    style_tags: ['Sour', 'Boozy'],
+    glassware: 'Chilled Coupe',
+    ice: 'None (Up)',
+    instructions:
+      'Combine Cognac, white rum, Cointreau, and fresh lemon juice in a shaker with ice. Shake hard for 12 seconds, double-strain into a chilled coupe, and express a lemon twist.',
+    creator_note:
+      'Credited to Harry MacElhone in 1930s Paris—a punchier, rum-split variation on the Sidecar that stays dry and luminous.',
+    ingredients: [
+      { amount: 1.0, unit: 'oz', tag_id: TAG_IDS.COGNAC, subs: [TAG_IDS.BRANDY] },
+      { amount: 1.0, unit: 'oz', tag_id: TAG_IDS.WHITE_RUM, subs: [TAG_IDS.AGED_RUM] },
+      { amount: 1.0, unit: 'oz', tag_id: TAG_IDS.COINTREAU, subs: [TAG_IDS.DRY_CURACAO, TAG_IDS.ORANGE_LIQUEUR] },
+      { amount: 0.75, unit: 'oz', tag_id: TAG_IDS.LEMON_JUICE },
+      { amount: null, unit: 'garnish', tag_id: TAG_IDS.LEMON_TWIST, optional: true },
+    ],
+  },
+  {
+    num: 115,
+    name: 'Champs-Élysées',
+    style_tags: ['Sour', 'Boozy'],
+    glassware: 'Chilled Coupe',
+    ice: 'None (Up)',
+    instructions:
+      'Combine Cognac, Green Chartreuse, fresh lemon juice, simple syrup, and aromatic bitters in a shaker with ice. Shake vigorously for 12–15 seconds, double-strain into a chilled coupe, and garnish with a lemon twist.',
+    creator_note:
+      'A 1920s Parisian Sidecar cousin from The Savoy Cocktail Book—alpine Green Chartreuse replaces triple sec for a wildly aromatic finish.',
+    ingredients: [
+      { amount: 2.0, unit: 'oz', tag_id: TAG_IDS.COGNAC, subs: [TAG_IDS.BRANDY] },
+      { amount: 0.5, unit: 'oz', tag_id: TAG_IDS.GREEN_CHARTREUSE },
+      { amount: 0.75, unit: 'oz', tag_id: TAG_IDS.LEMON_JUICE },
+      { amount: 0.5, unit: 'oz', tag_id: TAG_IDS.SIMPLE_SYRUP, subs: [TAG_IDS.RICH_SIMPLE_SYRUP] },
+      { amount: 2, unit: 'dashes', tag_id: TAG_IDS.AROMATIC_BITTERS },
+      { amount: null, unit: 'garnish', tag_id: TAG_IDS.LEMON_TWIST, optional: true },
+    ],
+  },
+
+  // =========================================================================
+  // ESSENTIAL CANON EXPANSION — VODKA
+  // =========================================================================
+  {
+    num: 116,
+    name: 'Cosmopolitan',
+    style_tags: ['Sour', 'Refreshing'],
+    glassware: 'Chilled Coupe',
+    ice: 'None (Up)',
+    instructions:
+      'Combine vodka (citrus vodka if on hand), Cointreau, cranberry juice, and fresh lime juice in a shaker with ice. Shake hard for 12 seconds until ice-cold, double-strain into a chilled coupe, and express a flamed or fresh orange twist.',
+    creator_note:
+      'Toby Cecchini’s 1988 Odeon spec rescued the Cosmo—just enough cranberry to blush it coral-pink while staying crisp and tart.',
+    ingredients: [
+      { amount: 1.5, unit: 'oz', tag_id: TAG_IDS.VODKA },
+      { amount: 0.75, unit: 'oz', tag_id: TAG_IDS.COINTREAU, subs: [TAG_IDS.ORANGE_LIQUEUR] },
+      { amount: 1.0, unit: 'oz', tag_id: TAG_IDS.CRANBERRY_JUICE },
+      { amount: 0.5, unit: 'oz', tag_id: TAG_IDS.LIME_JUICE },
+      { amount: null, unit: 'garnish', tag_id: TAG_IDS.ORANGE_TWIST, optional: true },
+    ],
+  },
+  {
+    num: 117,
+    name: 'Bloody Mary',
+    style_tags: ['Highball', 'Refreshing'],
+    glassware: 'Collins Glass',
+    ice: 'Standard Cubes',
+    instructions:
+      'Combine vodka, tomato juice, fresh lemon juice, Worcestershire sauce, hot sauce, optional prepared horseradish, plus a pinch of celery salt and cracked black pepper in a shaker with ice. Roll gently back and forth between tins 4–5 times (don’t foam it), strain into an ice-filled Collins glass, and garnish with olives and a lime wheel.',
+    creator_note:
+      'Rolling instead of hard-shaking keeps the tomato body lush and velvety without aerating it.',
+    ingredients: [
+      { amount: 2.0, unit: 'oz', tag_id: TAG_IDS.VODKA },
+      { amount: 4.0, unit: 'oz', tag_id: TAG_IDS.TOMATO_JUICE },
+      { amount: 0.5, unit: 'oz', tag_id: TAG_IDS.LEMON_JUICE },
+      { amount: 4, unit: 'dashes', tag_id: TAG_IDS.WORCESTERSHIRE_SAUCE },
+      { amount: 3, unit: 'dashes', tag_id: TAG_IDS.HOT_SAUCE },
+      { amount: 0.25, unit: 'oz', tag_id: TAG_IDS.HORSERADISH, optional: true },
+      { amount: null, unit: 'garnish', tag_id: TAG_IDS.COCKTAIL_OLIVE, optional: true },
+      { amount: null, unit: 'garnish', tag_id: TAG_IDS.LIME_WHEEL, optional: true },
+    ],
+  },
+  {
+    num: 118,
+    name: 'White Russian',
+    style_tags: ['Dessert', 'Boozy'],
+    glassware: 'Rocks Glass',
+    ice: 'Large Clear Cube',
+    instructions:
+      'Pour vodka and coffee liqueur into a rocks glass over fresh ice and stir to chill. Slowly float heavy cream over the back of a barspoon to create a marbled swirl (or lightly whip the cream first for a velvety cap).',
+    creator_note:
+      'A creamy 1960s evolution of the Black Russian, forever immortalized by The Dude. Using a bold, less-syrupy coffee liqueur keeps it balanced.',
+    ingredients: [
+      { amount: 2.0, unit: 'oz', tag_id: TAG_IDS.VODKA },
+      { amount: 1.0, unit: 'oz', tag_id: TAG_IDS.COFFEE_LIQUEUR },
+      { amount: 1.0, unit: 'oz', tag_id: TAG_IDS.HEAVY_CREAM },
+    ],
+  },
+  {
+    num: 119,
+    name: 'Pornstar Martini',
+    style_tags: ['Sour', 'Dessert', 'Refreshing'],
+    glassware: 'Chilled Coupe',
+    ice: 'None (Up + Bubbles Sidecar)',
+    instructions:
+      'Combine vodka, passion fruit liqueur, passion fruit syrup, fresh lime juice, and vanilla syrup in a shaker with ice. Shake hard for 15 seconds until richly frothy, double-strain into a chilled coupe, and serve alongside a chilled 2 oz sidecar of Prosecco or Champagne.',
+    creator_note:
+      'Douglas Ankrah’s 2002 London modern classic—sip the sparkling wine between sips of the tart passion-fruit cocktail, or pour it straight in.',
+    ingredients: [
+      { amount: 1.5, unit: 'oz', tag_id: TAG_IDS.VODKA },
+      { amount: 0.5, unit: 'oz', tag_id: TAG_IDS.PASSION_FRUIT_LIQUEUR },
+      { amount: 0.75, unit: 'oz', tag_id: TAG_IDS.PASSION_FRUIT_SYRUP },
+      { amount: 0.5, unit: 'oz', tag_id: TAG_IDS.LIME_JUICE },
+      { amount: 0.25, unit: 'oz', tag_id: TAG_IDS.VANILLA_SYRUP, subs: [TAG_IDS.SIMPLE_SYRUP] },
+      { amount: 2.0, unit: 'oz', tag_id: TAG_IDS.PROSECCO, subs: [TAG_IDS.SPARKLING_WINE, TAG_IDS.CHAMPAGNE] },
+    ],
+  },
+  {
+    num: 120,
+    name: 'Lemon Drop',
+    style_tags: ['Sour', 'Refreshing'],
+    glassware: 'Chilled Coupe',
+    ice: 'None (Up)',
+    instructions:
+      'Optional: rim half a chilled coupe with superfine sugar. Combine vodka, Cointreau, fresh lemon juice, and simple syrup in a shaker with ice. Shake vigorously for 12–15 seconds, double-strain into the chilled coupe, and express a lemon twist.',
+    creator_note:
+      'Invented by Norman Jay Hobday at Henry Africa’s in 1970s San Francisco—done properly with fresh lemon and dry orange liqueur, it’s simply a crisp vodka Sidecar.',
+    ingredients: [
+      { amount: 2.0, unit: 'oz', tag_id: TAG_IDS.VODKA },
+      { amount: 0.5, unit: 'oz', tag_id: TAG_IDS.COINTREAU, subs: [TAG_IDS.ORANGE_LIQUEUR] },
+      { amount: 0.75, unit: 'oz', tag_id: TAG_IDS.LEMON_JUICE },
+      { amount: 0.5, unit: 'oz', tag_id: TAG_IDS.SIMPLE_SYRUP, subs: [TAG_IDS.RICH_SIMPLE_SYRUP] },
+      { amount: null, unit: 'garnish', tag_id: TAG_IDS.LEMON_TWIST, optional: true },
+    ],
+  },
+
+  // =========================================================================
+  // ESSENTIAL CANON EXPANSION — APERITIVO, SPARKLING & OTHER
+  // =========================================================================
+  {
+    num: 121,
+    name: 'Americano',
+    style_tags: ['Highball', 'Bitter', 'Light', 'Refreshing'],
+    glassware: 'Highball Glass',
+    ice: 'Standard Cubes',
+    instructions:
+      'Fill a highball glass with ice. Pour in equal parts Campari and sweet vermouth, top with crisp cold club soda, give one gentle lift, and express an orange twist.',
+    creator_note:
+      'First served at Gaspare Campari’s Milan café in the 1860s as the Milano-Torino with soda—the low-ABV forefather of the Negroni.',
+    ingredients: [
+      { amount: 1.5, unit: 'oz', tag_id: TAG_IDS.CAMPARI },
+      { amount: 1.5, unit: 'oz', tag_id: TAG_IDS.SWEET_VERMOUTH },
+      { amount: 2.0, unit: 'oz', tag_id: TAG_IDS.CLUB_SODA },
+      { amount: null, unit: 'garnish', tag_id: TAG_IDS.ORANGE_TWIST, optional: true },
+    ],
+  },
+  {
+    num: 122,
+    name: 'Bellini',
+    style_tags: ['Light', 'Refreshing'],
+    glassware: 'Champagne Flute',
+    ice: 'None (Chilled)',
+    instructions:
+      'Spoon chilled white peach purée into the bottom of a cold Champagne flute. Slowly top with well-chilled Prosecco, pausing to let the foam settle, and give one gentle turn with a barspoon.',
+    creator_note:
+      'Giuseppe Cipriani’s 1948 Venice original at Harry’s Bar, named for Renaissance painter Giovanni Bellini’s warm rosy palette.',
+    ingredients: [
+      { amount: 4.0, unit: 'oz', tag_id: TAG_IDS.PROSECCO, subs: [TAG_IDS.SPARKLING_WINE, TAG_IDS.CHAMPAGNE] },
+      { amount: 2.0, unit: 'oz', tag_id: TAG_IDS.PEACH_PUREE },
+    ],
+  },
+  {
+    num: 123,
+    name: 'Mimosa',
+    style_tags: ['Light', 'Refreshing'],
+    glassware: 'Champagne Flute',
+    ice: 'None (Chilled)',
+    instructions:
+      'Pour well-chilled dry Champagne or sparkling wine halfway up a cold flute, then gently top with freshly squeezed, strained cold orange juice. No stirring needed.',
+    creator_note:
+      'Created at the Ritz Paris in 1925—dry brut bubbles and freshly squeezed chilled orange juice keep it lively rather than syrupy.',
+    ingredients: [
+      { amount: 3.0, unit: 'oz', tag_id: TAG_IDS.CHAMPAGNE, subs: [TAG_IDS.SPARKLING_WINE, TAG_IDS.PROSECCO] },
+      { amount: 3.0, unit: 'oz', tag_id: TAG_IDS.ORANGE_JUICE },
+    ],
+  },
+  {
+    num: 124,
+    name: 'Kir Royale',
+    style_tags: ['Light', 'Refreshing'],
+    glassware: 'Champagne Flute',
+    ice: 'None (Chilled)',
+    instructions:
+      'Pour chilled crème de cassis into the bottom of a cold Champagne flute. Slowly top with dry Champagne so the blackcurrant liqueur naturally blooms upward, and express a lemon twist.',
+    creator_note:
+      'The celebratory sparkling cousin of Burgundy’s classic white-wine Kir—a jewel-toned, effortless aperitif.',
+    ingredients: [
+      { amount: 4.5, unit: 'oz', tag_id: TAG_IDS.CHAMPAGNE, subs: [TAG_IDS.SPARKLING_WINE, TAG_IDS.PROSECCO] },
+      { amount: 0.5, unit: 'oz', tag_id: TAG_IDS.CREME_DE_CASSIS },
+      { amount: null, unit: 'garnish', tag_id: TAG_IDS.LEMON_TWIST, optional: true },
+    ],
+  },
+  {
+    num: 125,
+    name: 'Pimm’s Cup',
+    style_tags: ['Highball', 'Light', 'Refreshing'],
+    glassware: 'Highball Glass',
+    ice: 'Standard Cubes',
+    instructions:
+      'Tuck ribbons of fresh cucumber, berries, and mint against the inside of a tall highball glass filled with ice. Pour in Pimm’s No. 1 and fresh lemon juice, top with chilled ginger ale (or ginger beer/lemonade), and stir gently once.',
+    creator_note:
+      'Wimbledon’s quintessential summer garden refresher—spiced gin-based Pimm’s No. 1 drinks effortlessly low-proof and crisp.',
+    ingredients: [
+      { amount: 2.0, unit: 'oz', tag_id: TAG_IDS.PIMMS_NO_1 },
+      { amount: 0.5, unit: 'oz', tag_id: TAG_IDS.LEMON_JUICE },
+      { amount: 3.0, unit: 'oz', tag_id: TAG_IDS.GINGER_ALE, subs: [TAG_IDS.GINGER_BEER, TAG_IDS.CLUB_SODA] },
+      { amount: null, unit: 'garnish', tag_id: TAG_IDS.CUCUMBER, optional: true },
+      { amount: null, unit: 'garnish', tag_id: TAG_IDS.MINT, optional: true },
+      { amount: null, unit: 'garnish', tag_id: TAG_IDS.FRESH_BERRIES, optional: true },
+    ],
+  },
+  {
+    num: 126,
+    name: 'Amaretto Sour',
+    variant_group: 'amaretto-sour',
+    variant_label: 'Classic (No Whiskey)',
+    style_tags: ['Sour', 'Dessert'],
+    glassware: 'Rocks Glass',
+    ice: 'Large Clear Cube',
+    instructions:
+      'Combine amaretto, fresh lemon juice, simple syrup, and optional egg white in a shaker. Dry shake 10 seconds if using egg white, then shake vigorously with ice for 12 seconds. Strain over fresh ice in a rocks glass, dot with optional aromatic bitters, and garnish with a brandied cherry.',
+    creator_note:
+      'The classic 1970s pure-amaretto spec—softer, lower-ABV, and bright with toasted almond and fresh lemon. Compare with the Morgenthaler Spec for a bolder whiskey-spiked version.',
+    ingredients: [
+      { amount: 2.0, unit: 'oz', tag_id: TAG_IDS.AMARETTO },
+      { amount: 1.0, unit: 'oz', tag_id: TAG_IDS.LEMON_JUICE },
+      { amount: 0.25, unit: 'oz', tag_id: TAG_IDS.SIMPLE_SYRUP, subs: [TAG_IDS.RICH_SIMPLE_SYRUP] },
+      { amount: 0.5, unit: 'oz', tag_id: TAG_IDS.EGG_WHITE, optional: true },
+      { amount: 2, unit: 'dashes', tag_id: TAG_IDS.AROMATIC_BITTERS, optional: true },
+      { amount: null, unit: 'garnish', tag_id: TAG_IDS.LUXARDO_CHERRY, optional: true },
+    ],
+  },
+  {
+    num: 127,
+    name: 'Chartreuse Swizzle',
+    style_tags: ['Sour', 'Refreshing'],
+    glassware: 'Collins Glass',
+    ice: 'Crushed / Pebble Ice',
+    instructions:
+      'Combine Green Chartreuse, fresh pineapple juice, fresh lime juice, and falernum in a Collins glass. Pack three-quarters full with crushed ice, swizzle rapidly until frosted, top with a dome of crushed ice, and garnish with a plush mint sprig and freshly grated nutmeg.',
+    creator_note:
+      'Marcovaldo Dionysos’s 2002 San Francisco masterpiece—one of the rarest feats in mixology, putting high-proof Green Chartreuse center stage in a tropical refresher.',
+    ingredients: [
+      { amount: 1.5, unit: 'oz', tag_id: TAG_IDS.GREEN_CHARTREUSE },
+      { amount: 1.0, unit: 'oz', tag_id: TAG_IDS.PINEAPPLE_JUICE },
+      { amount: 0.75, unit: 'oz', tag_id: TAG_IDS.LIME_JUICE },
+      { amount: 0.5, unit: 'oz', tag_id: TAG_IDS.FALERNUM },
+      { amount: null, unit: 'garnish', tag_id: TAG_IDS.MINT, optional: true },
+      { amount: null, unit: 'garnish', tag_id: TAG_IDS.NUTMEG, optional: true },
     ],
   },
 ];
