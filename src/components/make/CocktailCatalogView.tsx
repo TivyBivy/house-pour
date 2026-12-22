@@ -172,7 +172,7 @@ export function CocktailCatalogView({
         </div>
 
         <h1
-          className="font-display text-4xl sm:text-5xl font-semibold italic tracking-tight"
+          className="font-display text-3xl sm:text-4xl font-bold tracking-tight"
           style={{ color: 'var(--text-primary)' }}
         >
           {mode === 'make' ? 'Tonight’s Libations' : 'Community Pour List'}
@@ -265,7 +265,7 @@ export function CocktailCatalogView({
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search drinks, spirits, tags, or tasting notes…"
-              className="w-full rounded-sm border py-2 pl-9 pr-8 text-[15px] italic outline-none transition-colors"
+              className="w-full rounded-sm border py-2 pl-9 pr-8 text-[15px] outline-none transition-colors"
               style={{
                 backgroundColor: 'var(--bg-elevated)',
                 borderColor: search ? 'var(--accent)' : 'var(--border-subtle)',
@@ -358,7 +358,7 @@ export function CocktailCatalogView({
                 setSelectedSpirits([]);
                 setFavoritesOnly(false);
               }}
-              className="text-xs italic underline underline-offset-4"
+              className="text-xs underline underline-offset-4"
               style={{ color: 'var(--accent-bright)' }}
             >
               Clear index
@@ -382,7 +382,7 @@ export function CocktailCatalogView({
                   key={style}
                   type="button"
                   onClick={() => toggleStyle(style)}
-                  className="shrink-0 rounded-sm border px-2.5 py-0.5 text-sm italic transition-colors"
+                  className="shrink-0 rounded-sm border px-2.5 py-0.5 text-sm transition-colors"
                   style={{
                     backgroundColor: active ? 'var(--accent-soft)' : 'transparent',
                     borderColor: active ? 'var(--border-strong)' : 'var(--border-hairline)',
@@ -409,7 +409,7 @@ export function CocktailCatalogView({
                   key={spirit.id}
                   type="button"
                   onClick={() => toggleSpirit(spirit.id)}
-                  className="shrink-0 rounded-sm border px-2.5 py-0.5 text-sm italic transition-colors"
+                  className="shrink-0 rounded-sm border px-2.5 py-0.5 text-sm transition-colors"
                   style={{
                     backgroundColor: active ? 'var(--accent-soft)' : 'transparent',
                     borderColor: active ? 'var(--border-strong)' : 'var(--border-hairline)',
@@ -428,10 +428,10 @@ export function CocktailCatalogView({
       {inStockCount === 0 && (
         <div className="menu-frame flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-5">
           <div>
-            <h3 className="font-display text-2xl font-semibold italic" style={{ color: 'var(--text-primary)' }}>
+            <h3 className="font-display text-xl font-bold" style={{ color: 'var(--text-primary)' }}>
               Your cellar shelf is empty
             </h3>
-            <p className="mt-0.5 text-sm italic" style={{ color: 'var(--text-secondary)' }}>
+            <p className="mt-0.5 text-sm" style={{ color: 'var(--text-secondary)' }}>
               Stock bottles in your Cellar or load the starter pack to see live pours matched against your bar.
             </p>
           </div>
@@ -472,10 +472,10 @@ export function CocktailCatalogView({
       {/* Cocktail Menu Listings */}
       {visibleEvaluations.length === 0 ? (
         <div className="menu-frame px-6 py-12 text-center">
-          <p className="font-display text-3xl font-semibold italic" style={{ color: 'var(--text-primary)' }}>
+          <p className="font-display text-2xl font-bold" style={{ color: 'var(--text-primary)' }}>
             No libations match this selection
           </p>
-          <p className="mx-auto mt-1.5 max-w-sm text-sm italic" style={{ color: 'var(--text-muted)' }}>
+          <p className="mx-auto mt-1.5 max-w-sm text-sm" style={{ color: 'var(--text-muted)' }}>
             Switch to “Missing 1” or “Full List”, or clear a style filter to peruse the full house repertoire.
           </p>
           {readiness !== 'all' && (

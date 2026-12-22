@@ -226,7 +226,7 @@ export function ProfileView() {
                     <span className="inline-block w-3.5 shrink-0 text-center opacity-40">·</span>
                   )}
                   <span
-                    className={depth === 0 ? 'font-display text-lg font-semibold italic' : ''}
+                    className={depth === 0 ? 'font-display text-base font-bold' : ''}
                     style={{ color: isCustom ? 'var(--accent-bright)' : 'var(--text-primary)' }}
                   >
                     {tag.name}
@@ -290,7 +290,7 @@ export function ProfileView() {
           </span>
         </div>
         <h1
-          className="font-display text-4xl sm:text-5xl font-semibold italic tracking-tight"
+          className="font-display text-3xl sm:text-4xl font-bold tracking-tight"
           style={{ color: 'var(--text-primary)' }}
         >
           Profile &amp; Settings
@@ -309,7 +309,7 @@ export function ProfileView() {
             />
             <div>
               <div className="flex flex-wrap items-center gap-2">
-                <h2 className="font-display text-2xl font-semibold italic">
+                <h2 className="font-display text-xl font-bold">
                   {authUser ? 'Keeper’s Account' : 'Account & Cloud Sync'}
                 </h2>
                 {profile.is_admin && (
@@ -326,7 +326,7 @@ export function ProfileView() {
                   </span>
                 )}
               </div>
-              <p className="text-sm italic" style={{ color: 'var(--text-muted)' }}>
+              <p className="text-sm" style={{ color: 'var(--text-muted)' }}>
                 {authUser
                   ? `Signed in as ${authUser.email} · Private cellar synced`
                   : isSupabaseConfigured
@@ -470,7 +470,7 @@ export function ProfileView() {
             }}
           >
             <Sparkles className="h-3.5 w-3.5" />
-            Load Starter Classics (12)
+            Copy House Classics to My Book
           </button>
           <button
             type="button"
@@ -490,7 +490,7 @@ export function ProfileView() {
 
       {/* 2. PAPER STOCK & BAR DEFAULTS */}
       <section className="surface-card p-5 space-y-4">
-        <h2 className="font-display text-2xl font-semibold italic">Paper Stock &amp; Defaults</h2>
+        <h2 className="font-display text-xl font-bold">Paper Stock &amp; Defaults</h2>
 
         <form onSubmit={(e) => void handleSavePrefs(e)} className="space-y-4">
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -502,7 +502,7 @@ export function ProfileView() {
                 type="text"
                 value={displayName}
                 onChange={(e) => setDisplayName(e.target.value)}
-                className="w-full rounded-sm border px-3.5 py-2 text-[16px] italic outline-none"
+                className="w-full rounded-sm border px-3.5 py-2 text-[16px] outline-none"
                 style={{
                   backgroundColor: 'var(--bg-inset)',
                   borderColor: 'var(--border-subtle)',
@@ -561,10 +561,10 @@ export function ProfileView() {
               >
                 <span className="inline-flex items-center gap-1.5 font-caps text-[10px] font-semibold" style={{ color: profile.theme === 'dark' ? 'var(--accent-bright)' : 'var(--text-primary)' }}>
                   <Moon className="h-3.5 w-3.5" />
-                  Candlelit Vellum
+                  Candlelit Paper
                 </span>
-                <span className="text-xs italic" style={{ color: 'var(--text-muted)' }}>
-                  Smoked dark parchment &amp; antique brass ink
+                <span className="text-xs" style={{ color: 'var(--text-muted)' }}>
+                  Charcoal cotton stock &amp; warm brass ink
                 </span>
               </button>
 
@@ -581,10 +581,10 @@ export function ProfileView() {
               >
                 <span className="inline-flex items-center gap-1.5 font-caps text-[10px] font-semibold" style={{ color: profile.theme === 'light' ? 'var(--accent-bright)' : 'var(--text-primary)' }}>
                   <Sun className="h-3.5 w-3.5" />
-                  Aged Parchment
+                  Cotton Parchment
                 </span>
-                <span className="text-xs italic" style={{ color: 'var(--text-muted)' }}>
-                  Warm cotton scroll, sepia &amp; oxblood ink
+                <span className="text-xs" style={{ color: 'var(--text-muted)' }}>
+                  Laid rag paper, iron-gall &amp; oxblood ink
                 </span>
               </button>
             </div>
@@ -598,7 +598,7 @@ export function ProfileView() {
               rows={2}
               value={defaultPrompt}
               onChange={(e) => setDefaultPrompt(e.target.value)}
-              className="w-full rounded-sm border px-3.5 py-2 text-[15px] italic outline-none"
+              className="w-full rounded-sm border px-3.5 py-2 text-[15px] outline-none"
               style={{
                 backgroundColor: 'var(--bg-inset)',
                 borderColor: 'var(--border-subtle)',
@@ -623,7 +623,7 @@ export function ProfileView() {
                 Add to Home Screen
               </button>
             ) : (
-              <span className="inline-flex items-center gap-1.5 text-xs italic" style={{ color: 'var(--text-muted)' }}>
+              <span className="inline-flex items-center gap-1.5 text-xs" style={{ color: 'var(--text-muted)' }}>
                 <Smartphone className="h-3.5 w-3.5" />
                 Installable via Share → Add to Home Screen
               </span>
@@ -648,8 +648,8 @@ export function ProfileView() {
       {/* 3. CUSTOM TAG HIERARCHY MANAGER */}
       <section className="surface-card p-5 space-y-4">
         <div>
-          <h2 className="font-display text-2xl font-semibold italic">Spirit &amp; Ingredient Taxonomy</h2>
-          <p className="text-sm italic" style={{ color: 'var(--text-muted)' }}>
+          <h2 className="font-display text-xl font-bold">Spirit &amp; Ingredient Taxonomy</h2>
+          <p className="text-sm" style={{ color: 'var(--text-muted)' }}>
             Broad menu specifications inherit any bottle filed beneath them. Inscribe custom branches below.
           </p>
         </div>
@@ -790,8 +790,8 @@ export function ProfileView() {
       {/* 4. FULL JSON BACKUP & IMPORT */}
       <section className="surface-card p-5 space-y-3">
         <div>
-          <h2 className="font-display text-2xl font-semibold italic">Archive &amp; Restore (JSON)</h2>
-          <p className="text-sm italic" style={{ color: 'var(--text-muted)' }}>
+          <h2 className="font-display text-xl font-bold">Archive &amp; Restore (JSON)</h2>
+          <p className="text-sm" style={{ color: 'var(--text-muted)' }}>
             Save a complete archive of your recipes, cellar bottles, custom tags, and private tasting notes.
           </p>
         </div>
@@ -815,7 +815,7 @@ export function ProfileView() {
             value={importStrategy}
             onChange={(e) => setImportStrategy(e.target.value as 'merge' | 'replace')}
             aria-label="Import merge strategy"
-            className="rounded-sm border px-3 py-2 text-sm italic outline-none"
+            className="rounded-sm border px-3 py-2 text-sm outline-none"
             style={{
               backgroundColor: 'var(--bg-inset)',
               borderColor: 'var(--border-subtle)',

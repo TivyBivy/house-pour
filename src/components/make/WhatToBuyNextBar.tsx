@@ -35,7 +35,7 @@ export function WhatToBuyNextBar({ suggestions }: WhatToBuyNextBarProps) {
           <div className="font-caps text-[10px]" style={{ color: 'var(--status-amber-text)' }}>
             ✦ Cellar Acquisition Notes · What to Buy Next
           </div>
-          <p className="mt-0.5 truncate text-sm italic" style={{ color: 'var(--text-secondary)' }}>
+          <p className="mt-0.5 truncate text-sm" style={{ color: 'var(--text-secondary)' }}>
             Acquiring {suggestions[0].label} unlocks {suggestions[0].unlocksCount}{' '}
             {suggestions[0].unlocksCount === 1 ? 'pour' : 'pours'}
           </p>
@@ -62,13 +62,13 @@ export function WhatToBuyNextBar({ suggestions }: WhatToBuyNextBarProps) {
                 <div className="min-w-0">
                   <div className="text-[15px]" style={{ color: 'var(--text-primary)' }}>
                     Restocking{' '}
-                    <span className="font-semibold italic" style={{ color: 'var(--status-amber-text)' }}>
+                    <span className="font-semibold" style={{ color: 'var(--status-amber-text)' }}>
                       {s.label}
                     </span>{' '}
                     unlocks {s.unlocksCount}{' '}
                     {s.unlocksCount === 1 ? 'drink' : 'drinks'}
                   </div>
-                  <div className="truncate text-xs italic" style={{ color: 'var(--text-muted)' }}>
+                  <div className="truncate text-xs" style={{ color: 'var(--text-muted)' }}>
                     {s.recipeNames.join(' · ')}
                   </div>
                 </div>

@@ -1,4 +1,4 @@
-import { Star } from 'lucide-react';
+import { Layers, Star } from 'lucide-react';
 import type { RecipeEvaluation } from '../../types/domain';
 import { useAppState } from '../../context/AppStateContext';
 
@@ -13,13 +13,17 @@ export function RecipeCard({
   showAuthorAlways = false,
   onSelect,
 }: RecipeCardProps) {
-  const { profile, metaByRecipeId, upsertUserRecipeMeta } = useAppState();
+  const { profile, recipes, metaByRecipeId, upsertUserRecipeMeta } = useAppState();
   const { recipe, readiness, missingRequired, missingCount } = evaluation;
 
   const meta = metaByRecipeId.get(recipe.id);
   const isFavorite = meta?.is_favorite ?? false;
   const isOwnRecipe = recipe.author_id === profile.id;
   const showAuthor = showAuthorAlways || !isOwnRecipe;
+
+  const altSpecCount = recipe.variant_group
+    ? recipes.filter((r) => r.variant_group === recipe.variant_group).length
+    : 0;
 
   const readinessStamp = (() => {
     if (readiness === 'ready') {
@@ -98,30 +102,55 @@ export function RecipeCard({
           </button>
         </div>
 
-        {/* Cocktail Title in Classic Menu Serif */}
+        {/* Crisp Upright Printed Cocktail Title */}
         <h2
-          className="font-display mt-3 text-[1.75rem] font-semibold leading-[1.12] tracking-tight"
+          className="font-display mt-3 text-[1.35rem] font-bold leading-snug tracking-tight"
           style={{ color: 'var(--text-primary)' }}
         >
           {recipe.name}
         </h2>
 
-        {/* Printed Ingredient Ledger Line */}
+        {/* Alternate Spec Subtitle */}
+        {recipe.variant_label && (
+          <div className="mt-1 flex flex-wrap items-center gap-1.5 text-xs">
+            <span
+              className="font-medium"
+              style={{ color: 'var(--accent-bright)' }}
+            >
+              Spec: {recipe.variant_label}
+            </span>
+            {altSpecCount > 1 && (
+              <span
+                className="inline-flex items-center gap-1 rounded-sm border px-1.5 py-0.5 text-[10px]"
+                style={{
+                  backgroundColor: 'var(--bg-inset)',
+                  borderColor: 'var(--border-hairline)',
+                  color: 'var(--text-muted)',
+                }}
+              >
+                <Layers className="h-2.5 w-2.5" />
+                {altSpecCount} specs
+              </span>
+            )}
+          </div>
+        )}
+
+        {/* Ingredient Ledger Line */}
         <p
-          className="mt-1.5 line-clamp-2 text-[15px] italic leading-snug"
+          className="mt-2 line-clamp-2 text-[14px] leading-snug"
           style={{ color: 'var(--text-secondary)' }}
         >
           {ingredientSummary || 'House specification'}
         </p>
       </div>
 
-      {/* Colophon Footer: Style Notes & Signature */}
+      {/* Colophon Footer: Style Notes & Attribution */}
       <div
         className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t pt-2.5"
         style={{ borderColor: 'var(--border-hairline)' }}
       >
         <div
-          className="font-caps text-[10px] tracking-[0.14em]"
+          className="font-caps text-[10px] tracking-[0.12em]"
           style={{ color: 'var(--text-muted)' }}
         >
           {recipe.style_tags.slice(0, 3).join(' · ') || 'House Pour'}
@@ -129,12 +158,12 @@ export function RecipeCard({
 
         {showAuthor && (
           <span
-            className="text-xs italic"
+            className="text-xs"
             style={{
               color: recipe.is_curated ? 'var(--accent-bright)' : 'var(--text-muted)',
             }}
           >
-            {recipe.is_curated ? '✦ House Classic' : `— ${recipe.author_display_name}`}
+            {recipe.is_curated ? '✦ House' : `by ${recipe.author_display_name}`}
           </span>
         )}
       </div>

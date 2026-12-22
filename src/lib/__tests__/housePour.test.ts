@@ -155,3 +155,52 @@ describe('Export Ingredients Formatter & Unit Conversion', () => {
     expect(batch.waterOz).toBeCloseTo(2.64, 2);
   });
 });
+
+describe('Expanded Curated Library & Alternate Specs', () => {
+  const tagIndex = buildTagIndex(SEED_TAGS);
+
+  it('inherits newly added taxonomy branches (Sherry, Sparkling Wine, Amari)', () => {
+    expect(tagSatisfiesRequirement(TAG_IDS.AMONTILLADO_SHERRY, TAG_IDS.SHERRY, tagIndex)).toBe(1);
+    expect(tagSatisfiesRequirement(TAG_IDS.AMONTILLADO_SHERRY, TAG_IDS.FORTIFIED_WINE, tagIndex)).toBe(2);
+    expect(tagSatisfiesRequirement(TAG_IDS.PROSECCO, TAG_IDS.SPARKLING_WINE, tagIndex)).toBe(1);
+    expect(tagSatisfiesRequirement(TAG_IDS.CHAMPAGNE, TAG_IDS.SPARKLING_WINE, tagIndex)).toBe(1);
+    expect(tagSatisfiesRequirement(TAG_IDS.AVERNA, TAG_IDS.AMARO, tagIndex)).toBe(1);
+    expect(tagSatisfiesRequirement(TAG_IDS.GENTIAN_LIQUEUR, TAG_IDS.AMARO, tagIndex)).toBe(1);
+  });
+
+  it('contains all 77 curated recipes with valid tag references and alternate spec families', () => {
+    expect(SEED_RECIPES).toHaveLength(77);
+    for (const r of SEED_RECIPES) {
+      for (const ing of r.ingredients) {
+        if (ing.tag_id) {
+          expect(tagIndex.byId.has(ing.tag_id)).toBe(true);
+        }
+        for (const sub of ing.substitute_tag_ids) {
+          expect(tagIndex.byId.has(sub)).toBe(true);
+        }
+      }
+    }
+
+    const families = new Map<string, number>();
+    for (const r of SEED_RECIPES) {
+      if (r.variant_group) {
+        families.set(r.variant_group, (families.get(r.variant_group) ?? 0) + 1);
+      }
+    }
+    expect(families.size).toBe(8);
+    for (const [, count] of families) {
+      expect(count).toBeGreaterThanOrEqual(2);
+    }
+
+    const names = new Set(SEED_RECIPES.map((r) => r.name));
+    expect(names.has('Jeffrey Morgenthaler’s Tequila & Sherry Egg Nog')).toBe(true);
+    expect(names.has('Penicillin')).toBe(true);
+    expect(names.has('Left Hand')).toBe(true);
+    expect(names.has('Little Giuseppe')).toBe(true);
+    expect(names.has('Last Word')).toBe(true);
+    expect(names.has('Manhattan (1884 Vintage)')).toBe(true);
+    expect(names.has('Improved Whiskey Cocktail')).toBe(true);
+    expect(names.has('Philadelphia Fish House Punch')).toBe(true);
+  });
+});
+

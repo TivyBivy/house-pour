@@ -6,8 +6,8 @@
   "scope": "/",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#130f0b",
-  "theme_color": "#130f0b",
+  "background_color": "#16120d",
+  "theme_color": "#16120d",
   "categories": ["food", "lifestyle", "utilities"],
   "icons": [
     {

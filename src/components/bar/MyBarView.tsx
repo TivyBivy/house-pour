@@ -269,7 +269,7 @@ export function MyBarView({ onOpenExport }: MyBarViewProps) {
               {item.name}
             </span>
             {item.abv !== null && (
-              <span className="font-measure text-xs italic" style={{ color: 'var(--text-muted)' }}>
+              <span className="font-measure text-xs" style={{ color: 'var(--text-muted)' }}>
                 {item.abv}% abv
               </span>
             )}
@@ -284,7 +284,7 @@ export function MyBarView({ onOpenExport }: MyBarViewProps) {
           </div>
 
           {tagNames.length > 0 && (
-            <div className="mt-0.5 text-sm italic" style={{ color: 'var(--accent-bright)' }}>
+            <div className="mt-0.5 text-sm" style={{ color: 'var(--accent-bright)' }}>
               {tagNames.join(' · ')}
             </div>
           )}
@@ -349,7 +349,7 @@ export function MyBarView({ onOpenExport }: MyBarViewProps) {
           </span>
         </div>
         <h1
-          className="font-display text-4xl sm:text-5xl font-semibold italic tracking-tight"
+          className="font-display text-3xl sm:text-4xl font-bold tracking-tight"
           style={{ color: 'var(--text-primary)' }}
         >
           The Back Bar
@@ -396,8 +396,8 @@ export function MyBarView({ onOpenExport }: MyBarViewProps) {
         <section className="menu-frame p-5 space-y-3">
           <div className="flex items-center justify-between gap-2">
             <div>
-              <h2 className="font-display text-2xl font-semibold italic">Cellar Shopping List</h2>
-              <p className="text-xs italic" style={{ color: 'var(--text-muted)' }}>
+              <h2 className="font-display text-xl font-bold">Cellar Shopping List</h2>
+              <p className="text-xs" style={{ color: 'var(--text-muted)' }}>
                 Items flagged from “What to Buy Next” or noted below.
               </p>
             </div>
@@ -426,7 +426,7 @@ export function MyBarView({ onOpenExport }: MyBarViewProps) {
               value={newShopLabel}
               onChange={(e) => setNewShopLabel(e.target.value)}
               placeholder="Note a bottle, amaro, or citrus to restock…"
-              className="flex-1 rounded-sm border px-3 py-2 text-sm italic outline-none"
+              className="flex-1 rounded-sm border px-3 py-2 text-sm outline-none"
               style={{
                 backgroundColor: 'var(--bg-inset)',
                 borderColor: 'var(--border-subtle)',
@@ -447,7 +447,7 @@ export function MyBarView({ onOpenExport }: MyBarViewProps) {
           </form>
 
           {shoppingList.length === 0 ? (
-            <p className="py-3 text-center text-sm italic" style={{ color: 'var(--text-muted)' }}>
+            <p className="py-3 text-center text-sm" style={{ color: 'var(--text-muted)' }}>
               Nothing on your cellar list yet.
             </p>
           ) : (
@@ -551,7 +551,7 @@ export function MyBarView({ onOpenExport }: MyBarViewProps) {
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Filter cellar…"
-              className="w-full rounded-sm border py-1.5 pl-8 pr-3 text-sm italic outline-none"
+              className="w-full rounded-sm border py-1.5 pl-8 pr-3 text-sm outline-none"
               style={{
                 backgroundColor: 'var(--bg-elevated)',
                 borderColor: 'var(--border-subtle)',
@@ -564,7 +564,7 @@ export function MyBarView({ onOpenExport }: MyBarViewProps) {
             value={stockFilter}
             onChange={(e) => setStockFilter(e.target.value as 'all' | 'in' | 'out')}
             aria-label="Filter by stock status"
-            className="rounded-sm border px-2.5 py-1.5 text-sm italic outline-none"
+            className="rounded-sm border px-2.5 py-1.5 text-sm outline-none"
             style={{
               backgroundColor: 'var(--bg-elevated)',
               borderColor: 'var(--border-subtle)',
@@ -582,7 +582,7 @@ export function MyBarView({ onOpenExport }: MyBarViewProps) {
       {showForm && (
         <form onSubmit={(e) => void handleSaveForm(e)} className="menu-frame p-5 space-y-4">
           <div className="flex items-center justify-between">
-            <h2 className="font-display text-2xl font-semibold italic">
+            <h2 className="font-display text-xl font-bold">
               {editingItem
                 ? `Edit ${editingItem.name}`
                 : formSection === 'infusion'
@@ -715,7 +715,7 @@ export function MyBarView({ onOpenExport }: MyBarViewProps) {
                 value={formNotes}
                 onChange={(e) => setFormNotes(e.target.value)}
                 placeholder="e.g. Pot-still funk, refrigerate after opening…"
-                className="w-full rounded-sm border px-3 py-2 text-[15px] italic outline-none"
+                className="w-full rounded-sm border px-3 py-2 text-[15px] outline-none"
                 style={{
                   backgroundColor: 'var(--bg-inset)',
                   borderColor: 'var(--border-subtle)',
@@ -732,7 +732,7 @@ export function MyBarView({ onOpenExport }: MyBarViewProps) {
                   borderColor: 'var(--border-subtle)',
                 }}
               >
-                <span className="italic">Currently in stock</span>
+                <span>Currently in stock</span>
                 <input
                   type="checkbox"
                   checked={formInStock}
@@ -808,8 +808,8 @@ export function MyBarView({ onOpenExport }: MyBarViewProps) {
                     <span className="font-caps text-xs" style={{ color: 'var(--accent)' }}>
                       {bucket.roman}.
                     </span>
-                    <h2 className="font-display text-2xl font-semibold italic">{bucket.label}</h2>
-                    <span className="font-measure text-xs italic" style={{ color: 'var(--text-muted)' }}>
+                    <h2 className="font-display text-xl font-bold">{bucket.label}</h2>
+                    <span className="font-measure text-xs" style={{ color: 'var(--text-muted)' }}>
                       ({inStockInBucket} of {list.length})
                     </span>
                   </div>
@@ -826,7 +826,7 @@ export function MyBarView({ onOpenExport }: MyBarViewProps) {
                     style={{ borderColor: 'var(--border-hairline)' }}
                   >
                     {list.length === 0 ? (
-                      <p className="py-4 text-sm italic" style={{ color: 'var(--text-muted)' }}>
+                      <p className="py-4 text-sm" style={{ color: 'var(--text-muted)' }}>
                         No bottles recorded under {bucket.label.toLowerCase()} yet.
                       </p>
                     ) : (
@@ -846,10 +846,10 @@ export function MyBarView({ onOpenExport }: MyBarViewProps) {
           <section className="surface-card p-5 space-y-3">
             <div className="flex items-center justify-between gap-2">
               <div>
-                <h2 className="font-display text-2xl font-semibold italic">
+                <h2 className="font-display text-xl font-bold">
                   Fresh Citrus, Herbs &amp; Syrups
                 </h2>
-                <p className="text-sm italic" style={{ color: 'var(--text-muted)' }}>
+                <p className="text-sm" style={{ color: 'var(--text-muted)' }}>
                   Tap to mark perishable prep on hand for tonight’s service.
                 </p>
               </div>
@@ -884,7 +884,7 @@ export function MyBarView({ onOpenExport }: MyBarViewProps) {
                     type="button"
                     onClick={() => void handleToggleQuickFresh(preset)}
                     aria-pressed={active}
-                    className="inline-flex items-center gap-1.5 rounded-sm border px-3 py-1 text-sm italic transition-all"
+                    className="inline-flex items-center gap-1.5 rounded-sm border px-3 py-1 text-sm transition-all"
                     style={{
                       backgroundColor: active ? 'var(--status-ready-bg)' : 'var(--bg-inset)',
                       borderColor: active ? 'var(--status-ready-border)' : 'var(--border-subtle)',
@@ -904,10 +904,10 @@ export function MyBarView({ onOpenExport }: MyBarViewProps) {
               <div className="flex items-center gap-3">
                 <FlaskConical className="h-5 w-5 shrink-0" style={{ color: 'var(--accent)' }} />
                 <div>
-                  <h2 className="font-display text-2xl font-semibold italic">
+                  <h2 className="font-display text-xl font-bold">
                     House Infusions &amp; Fat-Washes
                   </h2>
-                  <p className="text-xs italic" style={{ color: 'var(--text-muted)' }}>
+                  <p className="text-xs" style={{ color: 'var(--text-muted)' }}>
                     Tag with base spirit + Fat-Washed so batches match both classic &amp; signature pours.
                   </p>
                 </div>
@@ -933,7 +933,7 @@ export function MyBarView({ onOpenExport }: MyBarViewProps) {
               style={{ borderColor: 'var(--border-hairline)' }}
             >
               {infusionItems.length === 0 ? (
-                <p className="py-5 text-center text-sm italic" style={{ color: 'var(--text-muted)' }}>
+                <p className="py-5 text-center text-sm" style={{ color: 'var(--text-muted)' }}>
                   No active house infusions recorded.
                 </p>
               ) : (
@@ -944,14 +944,14 @@ export function MyBarView({ onOpenExport }: MyBarViewProps) {
 
           <section className="surface-card overflow-hidden">
             <div className="px-5 py-3.5">
-              <h2 className="font-display text-2xl font-semibold italic">All Fresh &amp; Prep Entries</h2>
+              <h2 className="font-display text-xl font-bold">All Fresh &amp; Prep Entries</h2>
             </div>
             <div
               className="divide-y border-t px-5"
               style={{ borderColor: 'var(--border-hairline)' }}
             >
               {freshItems.length === 0 ? (
-                <p className="py-5 text-center text-sm italic" style={{ color: 'var(--text-muted)' }}>
+                <p className="py-5 text-center text-sm" style={{ color: 'var(--text-muted)' }}>
                   Toggle items above or inscribe a custom fresh entry.
                 </p>
               ) : (

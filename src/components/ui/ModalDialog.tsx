@@ -108,7 +108,7 @@ export function ModalDialog({
           <div className="min-w-0">
             <h1
               id={titleId}
-              className="font-display text-3xl font-semibold italic leading-tight"
+              className="font-display text-2xl font-bold leading-tight"
               style={{ color: 'var(--text-primary)' }}
             >
               {title}

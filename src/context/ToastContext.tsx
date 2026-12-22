@@ -35,7 +35,7 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
           <div
             key={toast.id}
             role="status"
-            className="pointer-events-auto flex max-w-md items-center gap-2.5 rounded-sm border px-4 py-2.5 text-[15px] italic shadow-xl backdrop-blur-md transition-all"
+            className="pointer-events-auto flex max-w-md items-center gap-2.5 rounded-sm border px-4 py-2.5 text-[15px] shadow-xl backdrop-blur-md transition-all"
             style={{
               backgroundColor: 'var(--bg-elevated)',
               borderColor:

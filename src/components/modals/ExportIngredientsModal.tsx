@@ -163,7 +163,7 @@ export function ExportIngredientsModal({ open, onClose }: ExportIngredientsModal
                 openingPrompt.trim() === (profile.default_export_prompt || DEFAULT_EXPORT_PROMPT)
               }
               onClick={() => void handleSaveDefaultPrompt()}
-              className="inline-flex items-center gap-1 rounded-sm border px-2.5 py-0.5 text-xs italic transition-opacity disabled:opacity-40"
+              className="inline-flex items-center gap-1 rounded-sm border px-2.5 py-0.5 text-xs transition-opacity disabled:opacity-40"
               style={{
                 backgroundColor: 'var(--accent-soft)',
                 borderColor: 'var(--border-subtle)',
@@ -180,7 +180,7 @@ export function ExportIngredientsModal({ open, onClose }: ExportIngredientsModal
             rows={2}
             value={openingPrompt}
             onChange={(e) => setOpeningPrompt(e.target.value)}
-            className="w-full rounded-sm border px-3.5 py-2.5 text-[15px] italic outline-none"
+            className="w-full rounded-sm border px-3.5 py-2.5 text-[15px] outline-none"
             style={{
               backgroundColor: 'var(--bg-inset)',
               borderColor: 'var(--border-subtle)',
@@ -196,7 +196,7 @@ export function ExportIngredientsModal({ open, onClose }: ExportIngredientsModal
                   key={preset.label}
                   type="button"
                   onClick={() => setOpeningPrompt(preset.prompt)}
-                  className="shrink-0 rounded-sm border px-3 py-1 text-sm italic transition-colors"
+                  className="shrink-0 rounded-sm border px-3 py-1 text-sm transition-colors"
                   style={{
                     backgroundColor: active ? 'var(--accent-soft)' : 'var(--bg-surface)',
                     borderColor: active ? 'var(--border-strong)' : 'var(--border-subtle)',
@@ -229,7 +229,7 @@ export function ExportIngredientsModal({ open, onClose }: ExportIngredientsModal
                   pantry_mixers: next,
                 });
               }}
-              className="text-xs italic underline underline-offset-4"
+              className="text-xs underline underline-offset-4"
               style={{ color: 'var(--accent-bright)' }}
             >
               {Object.values(categories).every(Boolean) ? 'Uncheck all' : 'Check all'}
@@ -264,7 +264,7 @@ export function ExportIngredientsModal({ open, onClose }: ExportIngredientsModal
 
         <section className="grid grid-cols-1 gap-2.5 sm:grid-cols-3">
           <label
-            className="flex cursor-pointer items-center justify-between gap-2 rounded-sm border px-3 py-2 text-sm italic"
+            className="flex cursor-pointer items-center justify-between gap-2 rounded-sm border px-3 py-2 text-sm"
             style={{
               backgroundColor: 'var(--bg-surface)',
               borderColor: 'var(--border-subtle)',
@@ -281,7 +281,7 @@ export function ExportIngredientsModal({ open, onClose }: ExportIngredientsModal
           </label>
 
           <label
-            className="flex cursor-pointer items-center justify-between gap-2 rounded-sm border px-3 py-2 text-sm italic"
+            className="flex cursor-pointer items-center justify-between gap-2 rounded-sm border px-3 py-2 text-sm"
             style={{
               backgroundColor: 'var(--bg-surface)',
               borderColor: 'var(--border-subtle)',
@@ -335,7 +335,7 @@ export function ExportIngredientsModal({ open, onClose }: ExportIngredientsModal
               <Feather className="h-3.5 w-3.5" style={{ color: 'var(--accent)' }} />
               Draft Dispatch
             </span>
-            <span className="font-measure text-xs italic" style={{ color: 'var(--text-muted)' }}>
+            <span className="font-measure text-xs" style={{ color: 'var(--text-muted)' }}>
               {previewText.length.toLocaleString()} characters
             </span>
           </div>

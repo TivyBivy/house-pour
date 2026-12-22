@@ -60,7 +60,7 @@ export function AppShell({
         >
           {!sidebarCollapsed && (
             <div className="min-w-0">
-              <div className="font-display text-3xl font-semibold italic leading-none tracking-tight">
+              <div className="font-display text-2xl font-bold leading-none tracking-tight">
                 House Pour
               </div>
               <p className="font-caps mt-2 text-[9px]" style={{ color: 'var(--accent)' }}>
@@ -118,7 +118,7 @@ export function AppShell({
                     </span>
                     {id === 'bar' && (
                       <span
-                        className="font-measure text-xs italic"
+                        className="font-measure text-xs"
                         style={{ color: 'var(--text-muted)' }}
                       >
                         {inStockCount}
@@ -151,7 +151,7 @@ export function AppShell({
             <button
               type="button"
               onClick={() => onSelectTab('profile')}
-              className="flex w-full items-center justify-between rounded-sm border px-3 py-2 text-xs italic transition-colors"
+              className="flex w-full items-center justify-between rounded-sm border px-3 py-2 text-xs transition-colors"
               style={{
                 backgroundColor: 'var(--bg-inset)',
                 borderColor: 'var(--border-hairline)',
@@ -173,7 +173,7 @@ export function AppShell({
                     : 'Local Folio'}
               </span>
               {openShoppingCount > 0 && (
-                <span className="flex items-center gap-1 not-italic font-measure" style={{ color: 'var(--accent-bright)' }}>
+                <span className="flex items-center gap-1 font-measure" style={{ color: 'var(--accent-bright)' }}>
                   <Package className="h-3 w-3" />
                   {openShoppingCount}
                 </span>

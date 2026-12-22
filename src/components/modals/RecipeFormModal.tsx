@@ -77,6 +77,8 @@ export function RecipeFormModal({
   const [activeTab, setActiveTab] = useState<'form' | 'paste'>('form');
 
   const [name, setName] = useState('');
+  const [variantGroup, setVariantGroup] = useState('');
+  const [variantLabel, setVariantLabel] = useState('');
   const [styleTags, setStyleTags] = useState<string[]>([]);
   const [glassware, setGlassware] = useState('');
   const [ice, setIce] = useState('');
@@ -98,6 +100,8 @@ export function RecipeFormModal({
 
     if (editingRecipe) {
       setName(editingRecipe.name);
+      setVariantGroup(editingRecipe.variant_group ?? '');
+      setVariantLabel(editingRecipe.variant_label ?? '');
       setStyleTags(editingRecipe.style_tags);
       setGlassware(editingRecipe.glassware ?? '');
       setIce(editingRecipe.ice ?? '');
@@ -122,6 +126,8 @@ export function RecipeFormModal({
       );
     } else {
       setName('');
+      setVariantGroup('');
+      setVariantLabel('');
       setStyleTags([]);
       setGlassware('');
       setIce('');
@@ -192,9 +198,17 @@ export function RecipeFormModal({
           sort_order: idx,
         }));
 
+      const normalizedGroup = variantGroup
+        .trim()
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/(^-|-$)/g, '');
+
       const saved = await saveRecipe({
         id: editingRecipe?.id,
         name: name.trim(),
+        variant_group: normalizedGroup || null,
+        variant_label: variantLabel.trim() || null,
         style_tags: styleTags,
         glassware: glassware.trim() || null,
         ice: ice.trim() || null,
@@ -223,7 +237,7 @@ export function RecipeFormModal({
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
               <label
-                className="flex cursor-pointer items-center gap-2 text-sm italic"
+                className="flex cursor-pointer items-center gap-2 text-sm"
                 style={{ color: 'var(--text-secondary)' }}
               >
                 <input
@@ -354,11 +368,11 @@ export function RecipeFormModal({
       {activeTab === 'paste' && (
         <div className="space-y-4">
           <div
-            className="surface-inset p-3.5 text-sm italic leading-relaxed"
+            className="surface-inset p-3.5 text-sm leading-relaxed"
             style={{ color: 'var(--text-secondary)' }}
           >
             Paste lines separated by line breaks or slashes — parsed locally against your taxonomy:
-            <div className="font-measure not-italic mt-1.5 text-sm" style={{ color: 'var(--accent-bright)' }}>
+            <div className="font-measure mt-1.5 text-sm" style={{ color: 'var(--accent-bright)' }}>
               2 oz bourbon / 1 oz sweet vermouth / 2 dashes angostura / orange peel (garnish)
             </div>
           </div>
@@ -384,7 +398,7 @@ export function RecipeFormModal({
                 setPasteText(sample);
                 setParsedDrafts(parseRecipeText(sample, tags));
               }}
-              className="text-sm italic underline underline-offset-4"
+              className="text-sm underline underline-offset-4"
               style={{ color: 'var(--text-muted)' }}
             >
               Try example specification
@@ -478,13 +492,50 @@ export function RecipeFormModal({
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder="e.g. Black Manhattan, Mezcal Last Word"
-              className="font-display w-full rounded-sm border px-3.5 py-2 text-xl italic outline-none"
+              className="font-display w-full rounded-sm border px-3.5 py-2 text-lg font-semibold outline-none"
               style={{
                 backgroundColor: 'var(--bg-inset)',
                 borderColor: 'var(--border-subtle)',
                 color: 'var(--text-primary)',
               }}
             />
+          </div>
+
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <div>
+              <label className="font-caps mb-1 block text-[10px]" style={{ color: 'var(--text-secondary)' }}>
+                Alternate Spec Family (optional)
+              </label>
+              <input
+                type="text"
+                value={variantGroup}
+                onChange={(e) => setVariantGroup(e.target.value)}
+                placeholder="e.g. manhattan, martini, daiquiri"
+                className="w-full rounded-sm border px-3 py-1.5 text-sm outline-none"
+                style={{
+                  backgroundColor: 'var(--bg-inset)',
+                  borderColor: 'var(--border-subtle)',
+                  color: 'var(--text-primary)',
+                }}
+              />
+            </div>
+            <div>
+              <label className="font-caps mb-1 block text-[10px]" style={{ color: 'var(--text-secondary)' }}>
+                Spec Label (optional)
+              </label>
+              <input
+                type="text"
+                value={variantLabel}
+                onChange={(e) => setVariantLabel(e.target.value)}
+                placeholder="e.g. 1884 Vintage, 2:1 Classic, Tommy's"
+                className="w-full rounded-sm border px-3 py-1.5 text-sm outline-none"
+                style={{
+                  backgroundColor: 'var(--bg-inset)',
+                  borderColor: 'var(--border-subtle)',
+                  color: 'var(--text-primary)',
+                }}
+              />
+            </div>
           </div>
 
           <div>
@@ -499,7 +550,7 @@ export function RecipeFormModal({
                     key={style}
                     type="button"
                     onClick={() => toggleStyle(style)}
-                    className="rounded-sm border px-2.5 py-0.5 text-sm italic transition-colors"
+                    className="rounded-sm border px-2.5 py-0.5 text-sm transition-colors"
                     style={{
                       backgroundColor: active ? 'var(--accent-soft)' : 'var(--bg-inset)',
                       borderColor: active ? 'var(--border-strong)' : 'var(--border-subtle)',
@@ -622,7 +673,7 @@ export function RecipeFormModal({
                     placeholder="Pick ingredient tag (e.g. Rum, Sweet Vermouth)…"
                   />
 
-                  <div className="flex flex-wrap items-center gap-3 pt-0.5 text-sm italic">
+                  <div className="flex flex-wrap items-center gap-3 pt-0.5 text-sm">
                     <label className="flex cursor-pointer items-center gap-1.5" style={{ color: 'var(--text-secondary)' }}>
                       <input
                         type="checkbox"
@@ -676,7 +727,7 @@ export function RecipeFormModal({
 
                   {row.showSubs && (
                     <div className="pt-1">
-                      <span className="mb-1 block text-xs italic" style={{ color: 'var(--text-muted)' }}>
+                      <span className="mb-1 block text-xs" style={{ color: 'var(--text-muted)' }}>
                         Accepted substitutes (e.g. Rich Simple Syrup for Demerara Syrup):
                       </span>
                       <TagTreePicker
@@ -703,7 +754,7 @@ export function RecipeFormModal({
                 value={glassware}
                 onChange={(e) => setGlassware(e.target.value)}
                 placeholder="e.g. Double Rocks, Chilled Coupe"
-                className="w-full rounded-sm border px-3 py-2 text-[15px] italic outline-none"
+                className="w-full rounded-sm border px-3 py-2 text-[15px] outline-none"
                 style={{
                   backgroundColor: 'var(--bg-inset)',
                   borderColor: 'var(--border-subtle)',
@@ -720,7 +771,7 @@ export function RecipeFormModal({
                 value={ice}
                 onChange={(e) => setIce(e.target.value)}
                 placeholder="e.g. Large Clear Cube, None (Up)"
-                className="w-full rounded-sm border px-3 py-2 text-[15px] italic outline-none"
+                className="w-full rounded-sm border px-3 py-2 text-[15px] outline-none"
                 style={{
                   backgroundColor: 'var(--bg-inset)',
                   borderColor: 'var(--border-subtle)',
@@ -757,7 +808,7 @@ export function RecipeFormModal({
               value={creatorNote}
               onChange={(e) => setCreatorNote(e.target.value)}
               placeholder="Origin, preferred bottle pairing, or provenance…"
-              className="w-full rounded-sm border px-3.5 py-2 text-[15px] italic outline-none"
+              className="w-full rounded-sm border px-3.5 py-2 text-[15px] outline-none"
               style={{
                 backgroundColor: 'var(--bg-inset)',
                 borderColor: 'var(--border-subtle)',

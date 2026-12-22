@@ -26,6 +26,8 @@ interface RawRecipeRow {
   id: string;
   author_id: string | null;
   forked_from_id: string | null;
+  variant_group: string | null;
+  variant_label: string | null;
   name: string;
   style_tags: string[] | null;
   glassware: string | null;
@@ -52,6 +54,8 @@ function mapRawRecipe(row: RawRecipeRow): Recipe {
     author_id: row.author_id,
     author_display_name: authorName,
     forked_from_id: row.forked_from_id,
+    variant_group: row.variant_group ?? null,
+    variant_label: row.variant_label ?? null,
     name: row.name,
     style_tags: row.style_tags ?? [],
     glassware: row.glassware,
@@ -132,7 +136,7 @@ export class SupabaseRepository implements DataRepository {
         .from('recipes')
         .select(
           `
-          id, author_id, forked_from_id, name, style_tags, glassware, ice,
+          id, author_id, forked_from_id, variant_group, variant_label, name, style_tags, glassware, ice,
           instructions, creator_note, is_public, is_curated, is_favorite_default, created_at,
           profiles ( display_name ),
           recipe_ingredients (
@@ -300,7 +304,7 @@ export class SupabaseRepository implements DataRepository {
       .from('recipes')
       .select(
         `
-        id, author_id, forked_from_id, name, style_tags, glassware, ice,
+        id, author_id, forked_from_id, variant_group, variant_label, name, style_tags, glassware, ice,
         instructions, creator_note, is_public, is_curated, is_favorite_default, created_at,
         profiles ( display_name ),
         recipe_ingredients (
@@ -321,6 +325,8 @@ export class SupabaseRepository implements DataRepository {
     const isPublic = isCurated ? true : input.is_public;
     const baseFields = {
       name: input.name.trim(),
+      variant_group: input.variant_group?.trim() || null,
+      variant_label: input.variant_label?.trim() || null,
       style_tags: input.style_tags,
       glassware: input.glassware?.trim() || null,
       ice: input.ice?.trim() || null,
@@ -412,6 +418,8 @@ export class SupabaseRepository implements DataRepository {
       .insert({
         author_id: this.user.id,
         forked_from_id: source.id,
+        variant_group: source.variant_group ?? null,
+        variant_label: source.variant_label ? `${source.variant_label} (My Riff)` : 'My Riff',
         name: source.name,
         style_tags: source.style_tags,
         glassware: source.glassware,

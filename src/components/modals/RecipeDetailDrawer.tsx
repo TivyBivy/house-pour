@@ -36,6 +36,7 @@ export function RecipeDetailDrawer({
 }: RecipeDetailDrawerProps) {
   const {
     profile,
+    recipes,
     tagIndex,
     evaluationsByRecipeId,
     metaByRecipeId,
@@ -51,6 +52,17 @@ export function RecipeDetailDrawer({
   const evaluation = recipeId ? evaluationsByRecipeId.get(recipeId) ?? null : null;
   const recipe = evaluation?.recipe ?? null;
   const meta = recipe ? metaByRecipeId.get(recipe.id) : undefined;
+
+  const alternateSpecs = useMemo(() => {
+    if (!recipe?.variant_group) return [];
+    return recipes
+      .filter((r) => r.variant_group === recipe.variant_group)
+      .map((r) => ({
+        recipe: r,
+        eval: evaluationsByRecipeId.get(r.id),
+      }))
+      .sort((a, b) => a.recipe.id.localeCompare(b.recipe.id));
+  }, [recipe?.variant_group, recipes, evaluationsByRecipeId]);
 
   const [unit, setUnit] = useState<UnitPreference>(profile.default_unit);
   const [scale, setScale] = useState<number>(1);
@@ -124,13 +136,18 @@ export function RecipeDetailDrawer({
       variant="drawer"
       title={recipe.name}
       subtitle={
-        recipe.is_curated
-          ? '✦ House Curated Classic'
-          : isAuthor
-            ? recipe.is_public
-              ? 'Personal Recipe · Shared with Society'
-              : 'Personal Private Folio'
-            : `Inscribed by ${recipe.author_display_name}`
+        [
+          recipe.variant_label ? `Spec: ${recipe.variant_label}` : null,
+          recipe.is_curated
+            ? 'House Curated'
+            : isAuthor
+              ? recipe.is_public
+                ? 'Your Recipe · Public'
+                : 'Your Private Recipe'
+              : `by ${recipe.author_display_name}`,
+        ]
+          .filter(Boolean)
+          .join(' · ')
       }
       headerActions={
         <button
@@ -151,7 +168,7 @@ export function RecipeDetailDrawer({
         <div className="space-y-2.5">
           {confirmDelete ? (
             <div className="flex items-center justify-between gap-2">
-              <span className="text-sm italic" style={{ color: 'var(--status-danger-text)' }}>
+              <span className="text-sm" style={{ color: 'var(--status-danger-text)' }}>
                 Remove “{recipe.name}” permanently?
               </span>
               <div className="flex items-center gap-2">
@@ -286,6 +303,44 @@ export function RecipeDetailDrawer({
       }
     >
       <div className="space-y-6">
+        {/* Alternate Specs Switcher (when multiple specs exist for this cocktail) */}
+        {alternateSpecs.length > 1 && (
+          <section className="surface-inset p-3 space-y-2">
+            <div className="font-caps text-[10px]" style={{ color: 'var(--accent)' }}>
+              Alternate Specs ({alternateSpecs.length})
+            </div>
+            <div className="flex flex-wrap gap-1.5">
+              {alternateSpecs.map(({ recipe: alt, eval: altEval }) => {
+                const isCurrent = alt.id === recipe.id;
+                const dotColor =
+                  altEval?.readiness === 'ready'
+                    ? 'var(--status-ready-text)'
+                    : altEval?.readiness === 'missing_1'
+                      ? 'var(--status-amber-text)'
+                      : 'var(--text-muted)';
+                return (
+                  <button
+                    key={alt.id}
+                    type="button"
+                    onClick={() => onSelectRecipe(alt.id)}
+                    className="inline-flex items-center gap-1.5 rounded-sm border px-2.5 py-1 text-xs font-medium transition-colors"
+                    style={{
+                      backgroundColor: isCurrent ? 'var(--accent-soft)' : 'var(--bg-elevated)',
+                      borderColor: isCurrent ? 'var(--border-strong)' : 'var(--border-subtle)',
+                      color: isCurrent ? 'var(--accent-bright)' : 'var(--text-secondary)',
+                    }}
+                  >
+                    <span
+                      className="h-1.5 w-1.5 rounded-full shrink-0"
+                      style={{ backgroundColor: dotColor }}
+                    />
+                    <span>{alt.variant_label || alt.name}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </section>
+        )}
         {/* Readiness Stamp & Character Notes */}
         <div className="flex flex-wrap items-center justify-between gap-2">
           <span
@@ -399,7 +454,7 @@ export function RecipeDetailDrawer({
           </div>
 
           <label
-            className="flex cursor-pointer items-center justify-between gap-2 border-t pt-2.5 text-sm italic"
+            className="flex cursor-pointer items-center justify-between gap-2 border-t pt-2.5 text-sm"
             style={{ borderColor: 'var(--border-hairline)', color: 'var(--text-secondary)' }}
           >
             <span className="flex items-center gap-1.5">
@@ -501,7 +556,7 @@ export function RecipeDetailDrawer({
                         </div>
                       ) : !ing.is_optional_garnish ? (
                         <div
-                          className="text-[13px] italic"
+                          className="text-[13px]"
                           style={{ color: 'var(--status-amber-text)' }}
                         >
                           ↳ not currently in your cellar
@@ -509,7 +564,7 @@ export function RecipeDetailDrawer({
                       ) : null}
 
                       {subNames.length > 0 && (
-                        <div className="text-xs italic" style={{ color: 'var(--text-muted)' }}>
+                        <div className="text-xs" style={{ color: 'var(--text-muted)' }}>
                           or substitute {subNames.join(' / ')}
                         </div>
                       )}
@@ -525,7 +580,7 @@ export function RecipeDetailDrawer({
                             [ing.id]: e.target.value,
                           }))
                         }
-                        className="rounded-sm border px-2 py-0.5 text-xs italic outline-none"
+                        className="rounded-sm border px-2 py-0.5 text-xs outline-none"
                         style={{
                           backgroundColor: 'var(--bg-surface)',
                           borderColor: 'var(--status-ready-border)',
@@ -584,7 +639,7 @@ export function RecipeDetailDrawer({
 
             {dilutionInfo && dilutionInfo.waterOz > 0 && (
               <div className="flex items-baseline gap-1 pt-1">
-                <span className="text-[16px] italic" style={{ color: 'var(--text-secondary)' }}>
+                <span className="text-[16px]" style={{ color: 'var(--text-secondary)' }}>
                   Filtered Cold Water (Batch Dilution · 22%)
                 </span>
                 <span className="menu-leader" aria-hidden="true" />
@@ -608,7 +663,7 @@ export function RecipeDetailDrawer({
             <div className="font-caps text-[9px]" style={{ color: 'var(--text-muted)' }}>
               Vessel
             </div>
-            <div className="font-display mt-0.5 text-xl italic" style={{ color: 'var(--text-primary)' }}>
+            <div className="font-display mt-0.5 text-lg font-semibold" style={{ color: 'var(--text-primary)' }}>
               {recipe.glassware || 'Bartender’s choice'}
             </div>
           </div>
@@ -616,7 +671,7 @@ export function RecipeDetailDrawer({
             <div className="font-caps text-[9px]" style={{ color: 'var(--text-muted)' }}>
               Ice
             </div>
-            <div className="font-display mt-0.5 text-xl italic" style={{ color: 'var(--text-primary)' }}>
+            <div className="font-display mt-0.5 text-lg font-semibold" style={{ color: 'var(--text-primary)' }}>
               {recipe.ice || 'Standard'}
             </div>
           </div>
@@ -661,7 +716,7 @@ export function RecipeDetailDrawer({
               <h2 className="font-caps text-[10px]" style={{ color: 'var(--text-secondary)' }}>
                 Private Tasting Journal
               </h2>
-              <p className="text-xs italic" style={{ color: 'var(--text-muted)' }}>
+              <p className="text-xs" style={{ color: 'var(--text-muted)' }}>
                 For your eyes only — never published to Society
               </p>
             </div>
@@ -693,7 +748,7 @@ export function RecipeDetailDrawer({
             value={privateNotesDraft}
             onChange={(e) => setPrivateNotesDraft(e.target.value)}
             placeholder="Inscribe preferred bottle pairings, balance adjustments, or tasting impressions…"
-            className="w-full rounded-sm border px-3 py-2 text-[15px] italic outline-none"
+            className="w-full rounded-sm border px-3 py-2 text-[15px] outline-none"
             style={{
               backgroundColor: 'var(--bg-elevated)',
               borderColor: 'var(--border-subtle)',

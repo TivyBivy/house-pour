@@ -47,6 +47,8 @@ export interface SaveBarItemInput {
 export interface SaveRecipeInput {
   id?: string;
   name: string;
+  variant_group?: string | null;
+  variant_label?: string | null;
   style_tags: string[];
   glassware: string | null;
   ice: string | null;

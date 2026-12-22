@@ -87,6 +87,8 @@ export interface Recipe {
   author_id: string | null;
   author_display_name: string;
   forked_from_id: string | null;
+  variant_group?: string | null;
+  variant_label?: string | null;
   name: string;
   style_tags: string[];
   glassware: string | null;

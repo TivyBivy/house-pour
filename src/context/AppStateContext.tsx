@@ -103,7 +103,7 @@ function applyThemeToDocument(theme: ThemePreference) {
   const meta = document.querySelector('meta[name="color-scheme"]');
   if (meta) meta.setAttribute('content', theme);
   const tc = document.querySelector('meta[name="theme-color"]');
-  if (tc) tc.setAttribute('content', theme === 'light' ? '#efe5cf' : '#130f0b');
+  if (tc) tc.setAttribute('content', theme === 'light' ? '#ece0c7' : '#16120d');
   try {
     localStorage.setItem('house-pour-theme', theme);
   } catch {

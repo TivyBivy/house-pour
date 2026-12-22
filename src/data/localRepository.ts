@@ -230,11 +230,21 @@ function readState(): AppSnapshot {
       return seeded;
     }
     const parsed = JSON.parse(raw) as AppSnapshot;
-    // Ensure global seeded tags are always present
+    // Ensure global seeded tags and curated classics stay up to date
     const existingTagIds = new Set(parsed.tags.map((t) => t.id));
     for (const seedTag of SEED_TAGS) {
       if (!existingTagIds.has(seedTag.id)) {
         parsed.tags.push(seedTag);
+      }
+    }
+    const existingRecipeById = new Map(parsed.recipes.map((r) => [r.id, r]));
+    for (const seedRec of SEED_RECIPES) {
+      const ex = existingRecipeById.get(seedRec.id);
+      if (!ex) {
+        parsed.recipes.push(seedRec);
+      } else if (ex.is_curated && seedRec.variant_group && !ex.variant_group) {
+        ex.variant_group = seedRec.variant_group;
+        ex.variant_label = seedRec.variant_label;
       }
     }
     return parsed;
@@ -395,6 +405,8 @@ export class LocalDemoRepository implements DataRepository {
         const updated: Recipe = {
           ...state.recipes[idx],
           name: input.name.trim(),
+          variant_group: input.variant_group?.trim() || null,
+          variant_label: input.variant_label?.trim() || null,
           style_tags: input.style_tags,
           glassware: input.glassware?.trim() || null,
           ice: input.ice?.trim() || null,
@@ -416,6 +428,8 @@ export class LocalDemoRepository implements DataRepository {
       author_id: state.profile.id,
       author_display_name: state.profile.display_name,
       forked_from_id: null,
+      variant_group: input.variant_group?.trim() || null,
+      variant_label: input.variant_label?.trim() || null,
       name: input.name.trim(),
       style_tags: input.style_tags,
       glassware: input.glassware?.trim() || null,

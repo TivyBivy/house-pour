@@ -95,7 +95,7 @@ export function DealersChoiceModal({
         </span>
 
         <h2
-          className="font-display text-4xl font-semibold italic tracking-tight"
+          className="font-display text-3xl sm:text-4xl font-bold tracking-tight"
           style={{ color: 'var(--text-primary)' }}
         >
           {recipe.name}
@@ -117,7 +117,7 @@ export function DealersChoiceModal({
         )}
 
         <div
-          className="border-t pt-3 text-sm italic"
+          className="border-t pt-3 text-sm"
           style={{
             borderColor: 'var(--border-hairline)',
             color: 'var(--text-muted)',

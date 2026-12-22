@@ -117,7 +117,7 @@ export function TagTreePicker({
             return (
               <span
                 key={id}
-                className="inline-flex items-center gap-1 rounded-sm border px-2 py-0.5 text-sm italic"
+                className="inline-flex items-center gap-1 rounded-sm border px-2 py-0.5 text-sm"
                 style={{
                   backgroundColor: 'var(--accent-soft)',
                   borderColor: 'var(--border-strong)',
@@ -129,7 +129,7 @@ export function TagTreePicker({
                     {parent.name} ›
                   </span>
                 )}
-                <span className="font-medium not-italic">{tag.name}</span>
+                <span className="font-medium">{tag.name}</span>
                 <button
                   type="button"
                   onClick={() => onChange(selectedIds.filter((x) => x !== id))}
@@ -158,7 +158,7 @@ export function TagTreePicker({
             setOpenDropdown(true);
           }}
           placeholder={placeholder}
-          className={`w-full rounded-sm border pl-8 pr-8 text-[15px] italic outline-none transition-colors ${
+          className={`w-full rounded-sm border pl-8 pr-8 text-[15px] outline-none transition-colors ${
             compact ? 'py-1.5' : 'py-2'
           }`}
           style={{
@@ -193,7 +193,7 @@ export function TagTreePicker({
         >
           <div className="max-h-52 overflow-y-auto divide-y" style={{ borderColor: 'var(--border-hairline)' }}>
             {filtered.length === 0 ? (
-              <div className="px-3.5 py-3 text-sm italic" style={{ color: 'var(--text-muted)' }}>
+              <div className="px-3.5 py-3 text-sm" style={{ color: 'var(--text-muted)' }}>
                 No matching tags found.
               </div>
             ) : (
@@ -226,7 +226,7 @@ export function TagTreePicker({
                         )}
                       </div>
                       {breadcrumb !== tag.name && (
-                        <div className="truncate text-xs italic" style={{ color: 'var(--text-muted)' }}>
+                        <div className="truncate text-xs" style={{ color: 'var(--text-muted)' }}>
                           {breadcrumb}
                         </div>
                       )}
