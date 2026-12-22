@@ -1,0 +1,149 @@
+@import "tailwindcss";
+
+@theme {
+  --font-serif: "Cormorant Garamond", Georgia, "Times New Roman", serif;
+  --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+:root {
+  color-scheme: dark;
+  --bg-canvas: #0e0c0a;
+  --bg-elevated: #171310;
+  --bg-surface: #1f1915;
+  --bg-surface-hover: #28211b;
+  --bg-inset: #130f0c;
+  --border-subtle: rgba(212, 155, 75, 0.14);
+  --border-strong: rgba(212, 155, 75, 0.30);
+  --text-primary: #f4ede2;
+  --text-secondary: #bdb09e;
+  --text-muted: #887b6b;
+  --accent: #d49b4b;
+  --accent-bright: #e7b971;
+  --accent-soft: rgba(212, 155, 75, 0.14);
+  --accent-ink: #17110a;
+  --status-ready-bg: rgba(56, 158, 108, 0.16);
+  --status-ready-text: #6cd6a0;
+  --status-ready-border: rgba(56, 158, 108, 0.32);
+  --status-amber-bg: rgba(224, 152, 59, 0.16);
+  --status-amber-text: #f1b663;
+  --status-amber-border: rgba(224, 152, 59, 0.32);
+  --status-muted-bg: rgba(136, 123, 107, 0.16);
+  --status-muted-text: #a79a8a;
+  --status-muted-border: rgba(136, 123, 107, 0.28);
+  --status-danger-bg: rgba(206, 78, 78, 0.16);
+  --status-danger-text: #f08a8a;
+  --status-danger-border: rgba(206, 78, 78, 0.32);
+  --shadow-card: 0 10px 30px rgba(0, 0, 0, 0.36);
+  --shadow-floating: 0 14px 36px rgba(0, 0, 0, 0.55);
+}
+
+:root[data-theme="light"],
+:root:has(> head > meta[name="color-scheme"][content="light"]) {
+  color-scheme: light;
+  --bg-canvas: #f7f2e9;
+  --bg-elevated: #fffcf7;
+  --bg-surface: #f2eadc;
+  --bg-surface-hover: #e8decb;
+  --bg-inset: #ebe2d2;
+  --border-subtle: rgba(112, 79, 36, 0.16);
+  --border-strong: rgba(112, 79, 36, 0.34);
+  --text-primary: #1f1812;
+  --text-secondary: #584a3c;
+  --text-muted: #7f6f5e;
+  --accent: #a66c22;
+  --accent-bright: #8a5615;
+  --accent-soft: rgba(166, 108, 34, 0.13);
+  --accent-ink: #fffaf2;
+  --status-ready-bg: rgba(31, 122, 77, 0.12);
+  --status-ready-text: #18653f;
+  --status-ready-border: rgba(31, 122, 77, 0.28);
+  --status-amber-bg: rgba(186, 108, 18, 0.13);
+  --status-amber-text: #945208;
+  --status-amber-border: rgba(186, 108, 18, 0.30);
+  --status-muted-bg: rgba(110, 96, 80, 0.12);
+  --status-muted-text: #5d5144;
+  --status-muted-border: rgba(110, 96, 80, 0.24);
+  --status-danger-bg: rgba(185, 50, 50, 0.12);
+  --status-danger-text: #a12626;
+  --status-danger-border: rgba(185, 50, 50, 0.28);
+  --shadow-card: 0 8px 24px rgba(48, 32, 16, 0.08);
+  --shadow-floating: 0 12px 30px rgba(48, 32, 16, 0.16);
+}
+
+@layer base {
+  html,
+  body {
+    background-color: var(--bg-canvas);
+    color: var(--text-primary);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    min-height: 100dvh;
+    margin: 0;
+  }
+
+  body {
+    background-image:
+      radial-gradient(ellipse 80% 50% at 50% -10%, rgba(212, 155, 75, 0.09), transparent 65%),
+      radial-gradient(circle at 85% 95%, rgba(160, 102, 42, 0.06), transparent 45%);
+    background-attachment: fixed;
+  }
+
+  /* Native modal dialog scroll-chaining protection (Modern Web Guidance) */
+  dialog:modal {
+    overscroll-behavior: contain;
+    background: transparent;
+    color: var(--text-primary);
+    border: none;
+    padding: 0;
+    margin: 0;
+    max-width: none;
+    max-height: none;
+  }
+
+  dialog::backdrop {
+    overflow: hidden;
+    overscroll-behavior: contain;
+    background: rgba(8, 6, 4, 0.72);
+    backdrop-filter: blur(6px);
+  }
+}
+
+.font-display {
+  font-family: var(--font-serif);
+  letter-spacing: -0.01em;
+}
+
+.font-measure {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.surface-card {
+  background-color: var(--bg-elevated);
+  border: 1px solid var(--border-subtle);
+  box-shadow: var(--shadow-card);
+}
+
+.surface-inset {
+  background-color: var(--bg-inset);
+  border: 1px solid var(--border-subtle);
+}
+
+/* Hide scrollbars cleanly for horizontal filter chip strips */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.pb-safe {
+  padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
+}
+
+.pt-safe {
+  padding-top: env(safe-area-inset-top);
+}

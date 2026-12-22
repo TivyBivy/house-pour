@@ -1,0 +1,340 @@
+import type { Recipe, RecipeIngredient } from '../types/domain';
+import { TAG_IDS } from './seedTags';
+
+const ing = (
+  id: string,
+  recipe_id: string,
+  sort_order: number,
+  amount: number | null,
+  unit: string,
+  tag_id: string | null,
+  opts?: Partial<RecipeIngredient>,
+): RecipeIngredient => ({
+  id,
+  recipe_id,
+  amount,
+  unit,
+  tag_id,
+  exact_item_name: opts?.exact_item_name ?? null,
+  is_exact_required: opts?.is_exact_required ?? false,
+  substitute_tag_ids: opts?.substitute_tag_ids ?? [],
+  is_optional_garnish: opts?.is_optional_garnish ?? false,
+  sort_order,
+});
+
+const NOW = '2026-12-20T18:00:00.000Z';
+
+export const SEED_RECIPES: Recipe[] = [
+  {
+    id: '20000000-0000-4000-8000-000000000001',
+    author_id: null,
+    author_display_name: 'House',
+    forked_from_id: null,
+    name: 'Kingston Negroni',
+    style_tags: ['Boozy', 'Bitter'],
+    glassware: 'Double Rocks',
+    ice: 'Large Clear Cube',
+    instructions:
+      'Combine Jamaican rum, Campari, and sweet vermouth in a mixing glass with plenty of ice. Stir steadily for 25–30 seconds until silky and well-chilled. Strain over a large clear cube and express an orange peel over the surface.',
+    creator_note:
+      "Joaquín Simó's funk-forward classic. High-ester overproof Jamaican rum stands toe-to-toe with Campari and rich vermouth.",
+    is_public: true,
+    is_curated: true,
+    is_favorite_default: true,
+    created_at: NOW,
+    ingredients: [
+      ing('30000000-0000-4000-8000-000000000101', '20000000-0000-4000-8000-000000000001', 0, 1.0, 'oz', TAG_IDS.JAMAICAN_RUM),
+      ing('30000000-0000-4000-8000-000000000102', '20000000-0000-4000-8000-000000000001', 1, 1.0, 'oz', TAG_IDS.CAMPARI),
+      ing('30000000-0000-4000-8000-000000000103', '20000000-0000-4000-8000-000000000001', 2, 1.0, 'oz', TAG_IDS.SWEET_VERMOUTH),
+      ing('30000000-0000-4000-8000-000000000104', '20000000-0000-4000-8000-000000000001', 3, null, 'garnish', TAG_IDS.ORANGE_TWIST, { is_optional_garnish: true }),
+    ],
+  },
+  {
+    id: '20000000-0000-4000-8000-000000000002',
+    author_id: null,
+    author_display_name: 'House',
+    forked_from_id: null,
+    name: 'Daiquiri',
+    style_tags: ['Sour', 'Refreshing'],
+    glassware: 'Chilled Coupe',
+    ice: 'None (Up)',
+    instructions:
+      'Add rum, fresh lime juice, and simple syrup to a shaking tin with ice. Shake hard for 12–15 seconds until the tin is frosty. Double-strain into a chilled coupe.',
+    creator_note:
+      'Calls broadly for Rum—try a crisp white or lightly aged blend like Probitas, or split with a funky Jamaican bottle.',
+    is_public: true,
+    is_curated: true,
+    is_favorite_default: true,
+    created_at: NOW,
+    ingredients: [
+      ing('30000000-0000-4000-8000-000000000201', '20000000-0000-4000-8000-000000000002', 0, 2.0, 'oz', TAG_IDS.RUM),
+      ing('30000000-0000-4000-8000-000000000202', '20000000-0000-4000-8000-000000000002', 1, 0.75, 'oz', TAG_IDS.LIME_JUICE),
+      ing('30000000-0000-4000-8000-000000000203', '20000000-0000-4000-8000-000000000002', 2, 0.75, 'oz', TAG_IDS.SIMPLE_SYRUP, {
+        substitute_tag_ids: [TAG_IDS.RICH_SIMPLE_SYRUP, TAG_IDS.DEMERARA_SYRUP],
+      }),
+      ing('30000000-0000-4000-8000-000000000204', '20000000-0000-4000-8000-000000000002', 3, null, 'garnish', TAG_IDS.LIME_WHEEL, { is_optional_garnish: true }),
+    ],
+  },
+  {
+    id: '20000000-0000-4000-8000-000000000003',
+    author_id: null,
+    author_display_name: 'House',
+    forked_from_id: null,
+    name: 'Old Fashioned',
+    style_tags: ['Boozy'],
+    glassware: 'Double Rocks',
+    ice: 'Large Clear Cube',
+    instructions:
+      'Add syrup and bitters to a mixing glass or directly in a rocks glass, add whiskey and ice, and stir until chilled and properly diluted (about 20–25 seconds). Express an orange peel over the drink.',
+    creator_note:
+      'Demerara syrup adds dark caramel depth; rich simple syrup works seamlessly as a substitute.',
+    is_public: true,
+    is_curated: true,
+    is_favorite_default: true,
+    created_at: NOW,
+    ingredients: [
+      ing('30000000-0000-4000-8000-000000000301', '20000000-0000-4000-8000-000000000003', 0, 2.0, 'oz', TAG_IDS.WHISKEY),
+      ing('30000000-0000-4000-8000-000000000302', '20000000-0000-4000-8000-000000000003', 1, 0.25, 'oz', TAG_IDS.DEMERARA_SYRUP, {
+        substitute_tag_ids: [TAG_IDS.RICH_SIMPLE_SYRUP, TAG_IDS.SIMPLE_SYRUP],
+      }),
+      ing('30000000-0000-4000-8000-000000000303', '20000000-0000-4000-8000-000000000003', 2, 2, 'dashes', TAG_IDS.AROMATIC_BITTERS),
+      ing('30000000-0000-4000-8000-000000000304', '20000000-0000-4000-8000-000000000003', 3, null, 'garnish', TAG_IDS.ORANGE_TWIST, { is_optional_garnish: true }),
+    ],
+  },
+  {
+    id: '20000000-0000-4000-8000-000000000004',
+    author_id: null,
+    author_display_name: 'House',
+    forked_from_id: null,
+    name: 'Brown Butter Old Fashioned',
+    style_tags: ['Boozy', 'Dessert'],
+    glassware: 'Double Rocks',
+    ice: 'Large Clear Cube',
+    instructions:
+      'Stir brown butter-washed bourbon, maple or demerara syrup, and aromatic + walnut bitters over ice for 25 seconds. Strain over a large clear cube and garnish with expressed orange oil.',
+    creator_note:
+      'Requires a house brown butter-washed bourbon infusion for toasted hazelnut richness and velvety mouthfeel.',
+    is_public: true,
+    is_curated: true,
+    is_favorite_default: false,
+    created_at: NOW,
+    ingredients: [
+      ing('30000000-0000-4000-8000-000000000401', '20000000-0000-4000-8000-000000000004', 0, 2.0, 'oz', TAG_IDS.FAT_WASHED, {
+        exact_item_name: 'Brown Butter-Washed Bourbon',
+        is_exact_required: true,
+      }),
+      ing('30000000-0000-4000-8000-000000000402', '20000000-0000-4000-8000-000000000004', 1, 0.25, 'oz', TAG_IDS.DEMERARA_SYRUP, {
+        substitute_tag_ids: [TAG_IDS.MAPLE_SYRUP, TAG_IDS.RICH_SIMPLE_SYRUP],
+      }),
+      ing('30000000-0000-4000-8000-000000000403', '20000000-0000-4000-8000-000000000004', 2, 2, 'dashes', TAG_IDS.AROMATIC_BITTERS),
+      ing('30000000-0000-4000-8000-000000000404', '20000000-0000-4000-8000-000000000004', 3, 1, 'dash', TAG_IDS.WALNUT_BITTERS, { is_optional_garnish: true }),
+      ing('30000000-0000-4000-8000-000000000405', '20000000-0000-4000-8000-000000000004', 4, null, 'garnish', TAG_IDS.ORANGE_TWIST, { is_optional_garnish: true }),
+    ],
+  },
+  {
+    id: '20000000-0000-4000-8000-000000000005',
+    author_id: null,
+    author_display_name: 'House',
+    forked_from_id: null,
+    name: 'Boulevardier',
+    style_tags: ['Boozy', 'Bitter'],
+    glassware: 'Double Rocks',
+    ice: 'Large Clear Cube',
+    instructions:
+      'Stir whiskey, sweet vermouth, and Campari over ice for 25–30 seconds until cold and cohesive. Strain over a large cube and express an orange twist.',
+    creator_note:
+      "A slightly spirit-forward 1.5 : 1 : 1 ratio keeps bourbon or rye in the driver's seat.",
+    is_public: true,
+    is_curated: true,
+    is_favorite_default: false,
+    created_at: NOW,
+    ingredients: [
+      ing('30000000-0000-4000-8000-000000000501', '20000000-0000-4000-8000-000000000005', 0, 1.5, 'oz', TAG_IDS.BOURBON, {
+        substitute_tag_ids: [TAG_IDS.RYE_WHISKEY],
+      }),
+      ing('30000000-0000-4000-8000-000000000502', '20000000-0000-4000-8000-000000000005', 1, 1.0, 'oz', TAG_IDS.SWEET_VERMOUTH),
+      ing('30000000-0000-4000-8000-000000000503', '20000000-0000-4000-8000-000000000005', 2, 1.0, 'oz', TAG_IDS.CAMPARI),
+      ing('30000000-0000-4000-8000-000000000504', '20000000-0000-4000-8000-000000000005', 3, null, 'garnish', TAG_IDS.ORANGE_TWIST, { is_optional_garnish: true }),
+    ],
+  },
+  {
+    id: '20000000-0000-4000-8000-000000000006',
+    author_id: null,
+    author_display_name: 'House',
+    forked_from_id: null,
+    name: 'Negroni',
+    style_tags: ['Boozy', 'Bitter'],
+    glassware: 'Rocks Glass',
+    ice: 'Large Clear Cube',
+    instructions:
+      'Stir equal parts gin, Campari, and sweet vermouth over ice for 20–25 seconds. Strain over a large rock and express a wide swath of orange peel.',
+    creator_note:
+      "Equal parts, timeless balance. London Dry shines with crisp juniper against Campari's bitterness.",
+    is_public: true,
+    is_curated: true,
+    is_favorite_default: false,
+    created_at: NOW,
+    ingredients: [
+      ing('30000000-0000-4000-8000-000000000601', '20000000-0000-4000-8000-000000000006', 0, 1.0, 'oz', TAG_IDS.GIN),
+      ing('30000000-0000-4000-8000-000000000602', '20000000-0000-4000-8000-000000000006', 1, 1.0, 'oz', TAG_IDS.CAMPARI),
+      ing('30000000-0000-4000-8000-000000000603', '20000000-0000-4000-8000-000000000006', 2, 1.0, 'oz', TAG_IDS.SWEET_VERMOUTH),
+      ing('30000000-0000-4000-8000-000000000604', '20000000-0000-4000-8000-000000000006', 3, null, 'garnish', TAG_IDS.ORANGE_TWIST, { is_optional_garnish: true }),
+    ],
+  },
+  {
+    id: '20000000-0000-4000-8000-000000000007',
+    author_id: null,
+    author_display_name: 'House',
+    forked_from_id: null,
+    name: 'Martinez',
+    style_tags: ['Boozy'],
+    glassware: 'Nick & Nora',
+    ice: 'None (Up)',
+    instructions:
+      'Stir gin, sweet vermouth, maraschino liqueur, and orange bitters over ice for 25–30 seconds. Strain into a chilled Nick & Nora and express a lemon twist.',
+    creator_note:
+      'The bridge between the Manhattan and Martini. Old Tom gin is traditional, though any botanical gin works beautifully.',
+    is_public: true,
+    is_curated: true,
+    is_favorite_default: false,
+    created_at: NOW,
+    ingredients: [
+      ing('30000000-0000-4000-8000-000000000701', '20000000-0000-4000-8000-000000000007', 0, 1.5, 'oz', TAG_IDS.GIN),
+      ing('30000000-0000-4000-8000-000000000702', '20000000-0000-4000-8000-000000000007', 1, 1.5, 'oz', TAG_IDS.SWEET_VERMOUTH),
+      ing('30000000-0000-4000-8000-000000000703', '20000000-0000-4000-8000-000000000007', 2, 0.25, 'oz', TAG_IDS.MARASCHINO_LIQUEUR),
+      ing('30000000-0000-4000-8000-000000000704', '20000000-0000-4000-8000-000000000007', 3, 2, 'dashes', TAG_IDS.ORANGE_BITTERS),
+      ing('30000000-0000-4000-8000-000000000705', '20000000-0000-4000-8000-000000000007', 4, null, 'garnish', TAG_IDS.LEMON_TWIST, { is_optional_garnish: true }),
+    ],
+  },
+  {
+    id: '20000000-0000-4000-8000-000000000008',
+    author_id: null,
+    author_display_name: 'House',
+    forked_from_id: null,
+    name: 'Paper Plane',
+    style_tags: ['Sour', 'Bitter', 'Refreshing'],
+    glassware: 'Chilled Coupe',
+    ice: 'None (Up)',
+    instructions:
+      'Combine equal parts bourbon, Aperol, Amaro Nonino, and fresh lemon juice in a shaker with ice. Shake briskly for 12–15 seconds and double-strain into a chilled coupe.',
+    creator_note:
+      "Sam Ross's modern classic—bright, bittersweet, and effortless to memorize.",
+    is_public: true,
+    is_curated: true,
+    is_favorite_default: false,
+    created_at: NOW,
+    ingredients: [
+      ing('30000000-0000-4000-8000-000000000801', '20000000-0000-4000-8000-000000000008', 0, 0.75, 'oz', TAG_IDS.BOURBON),
+      ing('30000000-0000-4000-8000-000000000802', '20000000-0000-4000-8000-000000000008', 1, 0.75, 'oz', TAG_IDS.APEROL),
+      ing('30000000-0000-4000-8000-000000000803', '20000000-0000-4000-8000-000000000008', 2, 0.75, 'oz', TAG_IDS.AMARO_NONINO),
+      ing('30000000-0000-4000-8000-000000000804', '20000000-0000-4000-8000-000000000008', 3, 0.75, 'oz', TAG_IDS.LEMON_JUICE),
+    ],
+  },
+  {
+    id: '20000000-0000-4000-8000-000000000009',
+    author_id: null,
+    author_display_name: 'House',
+    forked_from_id: null,
+    name: 'Whiskey Sour',
+    style_tags: ['Sour', 'Refreshing'],
+    glassware: 'Chilled Coupe',
+    ice: 'None (Up)',
+    instructions:
+      'Combine bourbon, fresh lemon juice, simple syrup, and optional egg white. Dry shake without ice for 10 seconds to emulsify, then add ice and shake hard for 12 seconds. Double-strain and dot aromatic bitters on the foam.',
+    creator_note:
+      'Skip the egg white for a brisker sour on rocks, or keep it for a plush velvet cap.',
+    is_public: true,
+    is_curated: true,
+    is_favorite_default: false,
+    created_at: NOW,
+    ingredients: [
+      ing('30000000-0000-4000-8000-000000000901', '20000000-0000-4000-8000-000000000009', 0, 2.0, 'oz', TAG_IDS.BOURBON, {
+        substitute_tag_ids: [TAG_IDS.RYE_WHISKEY],
+      }),
+      ing('30000000-0000-4000-8000-000000000902', '20000000-0000-4000-8000-000000000009', 1, 0.75, 'oz', TAG_IDS.LEMON_JUICE),
+      ing('30000000-0000-4000-8000-000000000903', '20000000-0000-4000-8000-000000000009', 2, 0.75, 'oz', TAG_IDS.SIMPLE_SYRUP, {
+        substitute_tag_ids: [TAG_IDS.RICH_SIMPLE_SYRUP, TAG_IDS.DEMERARA_SYRUP],
+      }),
+      ing('30000000-0000-4000-8000-000000000904', '20000000-0000-4000-8000-000000000009', 3, 0.5, 'oz', TAG_IDS.EGG_WHITE, { is_optional_garnish: true }),
+      ing('30000000-0000-4000-8000-000000000905', '20000000-0000-4000-8000-000000000009', 4, 2, 'dashes', TAG_IDS.AROMATIC_BITTERS, { is_optional_garnish: true }),
+    ],
+  },
+  {
+    id: '20000000-0000-4000-8000-000000000010',
+    author_id: null,
+    author_display_name: 'House',
+    forked_from_id: null,
+    name: 'Aperol Spritz',
+    style_tags: ['Light', 'Refreshing', 'Highball', 'Bitter'],
+    glassware: 'Wine Glass',
+    ice: 'Standard Cubes',
+    instructions:
+      'Fill a large wine glass with plenty of ice. Pour Prosecco first, followed by Aperol, and finish with a splash of club soda. Give one gentle lift with a barspoon and garnish with an orange slice or twist.',
+    creator_note: '3-2-1 Venetian ratio. Low-ABV and aperitivo-ready.',
+    is_public: true,
+    is_curated: true,
+    is_favorite_default: false,
+    created_at: NOW,
+    ingredients: [
+      ing('30000000-0000-4000-8000-000000001001', '20000000-0000-4000-8000-000000000010', 0, 3.0, 'oz', TAG_IDS.PROSECCO),
+      ing('30000000-0000-4000-8000-000000001002', '20000000-0000-4000-8000-000000000010', 1, 2.0, 'oz', TAG_IDS.APEROL),
+      ing('30000000-0000-4000-8000-000000001003', '20000000-0000-4000-8000-000000000010', 2, 1.0, 'oz', TAG_IDS.CLUB_SODA),
+      ing('30000000-0000-4000-8000-000000001004', '20000000-0000-4000-8000-000000000010', 3, null, 'garnish', TAG_IDS.ORANGE_TWIST, { is_optional_garnish: true }),
+    ],
+  },
+  {
+    id: '20000000-0000-4000-8000-000000000011',
+    author_id: null,
+    author_display_name: 'House',
+    forked_from_id: null,
+    name: 'Hot Toddy',
+    style_tags: ['Hot', 'Light'],
+    glassware: 'Pre-Warmed Mug',
+    ice: 'None (Hot)',
+    instructions:
+      'Warm a heatproof mug with hot water, then discard. Add whiskey, honey syrup, and fresh lemon juice, top with hot water, and stir gently. Garnish with a lemon twist and optional cinnamon stick.',
+    creator_note:
+      'Works equally well with bourbon, rye, blended Scotch, or Irish whiskey.',
+    is_public: true,
+    is_curated: true,
+    is_favorite_default: false,
+    created_at: NOW,
+    ingredients: [
+      ing('30000000-0000-4000-8000-000000001101', '20000000-0000-4000-8000-000000000011', 0, 2.0, 'oz', TAG_IDS.WHISKEY),
+      ing('30000000-0000-4000-8000-000000001102', '20000000-0000-4000-8000-000000000011', 1, 0.75, 'oz', TAG_IDS.HONEY_SYRUP, {
+        substitute_tag_ids: [TAG_IDS.MAPLE_SYRUP],
+      }),
+      ing('30000000-0000-4000-8000-000000001103', '20000000-0000-4000-8000-000000000011', 2, 0.5, 'oz', TAG_IDS.LEMON_JUICE),
+      ing('30000000-0000-4000-8000-000000001104', '20000000-0000-4000-8000-000000000011', 3, 4.0, 'oz', TAG_IDS.HOT_WATER),
+      ing('30000000-0000-4000-8000-000000001105', '20000000-0000-4000-8000-000000000011', 4, null, 'garnish', TAG_IDS.LEMON_TWIST, { is_optional_garnish: true }),
+      ing('30000000-0000-4000-8000-000000001106', '20000000-0000-4000-8000-000000000011', 5, null, 'garnish', TAG_IDS.CINNAMON_STICK, { is_optional_garnish: true }),
+    ],
+  },
+  {
+    id: '20000000-0000-4000-8000-000000000012',
+    author_id: null,
+    author_display_name: 'House',
+    forked_from_id: null,
+    name: 'Espresso Martini',
+    style_tags: ['Dessert', 'Boozy'],
+    glassware: 'Chilled Coupe',
+    ice: 'None (Up)',
+    instructions:
+      'Add vodka, coffee liqueur, freshly pulled (slightly cooled) espresso, and rich simple syrup to a tin with ice. Shake vigorously for 15 seconds to build a dense crema. Double-strain into a chilled coupe and float 3 coffee beans.',
+    creator_note:
+      'Fresh espresso with crema is the secret to the glossy foam cap.',
+    is_public: true,
+    is_curated: true,
+    is_favorite_default: false,
+    created_at: NOW,
+    ingredients: [
+      ing('30000000-0000-4000-8000-000000001201', '20000000-0000-4000-8000-000000000012', 0, 1.5, 'oz', TAG_IDS.VODKA),
+      ing('30000000-0000-4000-8000-000000001202', '20000000-0000-4000-8000-000000000012', 1, 0.75, 'oz', TAG_IDS.COFFEE_LIQUEUR),
+      ing('30000000-0000-4000-8000-000000001203', '20000000-0000-4000-8000-000000000012', 2, 1.0, 'oz', TAG_IDS.ESPRESSO),
+      ing('30000000-0000-4000-8000-000000001204', '20000000-0000-4000-8000-000000000012', 3, 0.25, 'oz', TAG_IDS.RICH_SIMPLE_SYRUP, {
+        substitute_tag_ids: [TAG_IDS.SIMPLE_SYRUP, TAG_IDS.DEMERARA_SYRUP],
+      }),
+      ing('30000000-0000-4000-8000-000000001205', '20000000-0000-4000-8000-000000000012', 4, null, 'garnish', TAG_IDS.COFFEE_BEANS, { is_optional_garnish: true }),
+    ],
+  },
+];
