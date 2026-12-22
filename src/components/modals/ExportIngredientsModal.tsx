@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Check, Copy, Save, Share2, Sparkles } from 'lucide-react';
+import { Check, Copy, Feather, Save, Share2 } from 'lucide-react';
 import type { ExportCategoryKey, ExportOptions } from '../../types/domain';
 import { useAppState } from '../../context/AppStateContext';
 import { useToast } from '../../context/ToastContext';
@@ -80,7 +80,7 @@ export function ExportIngredientsModal({ open, onClose }: ExportIngredientsModal
     setSavingDefault(true);
     try {
       await updateProfile({ default_export_prompt: trimmed });
-      showToast('Saved as your personal default opener');
+      showToast('Saved as your default opener');
     } finally {
       setSavingDefault(false);
     }
@@ -90,7 +90,7 @@ export function ExportIngredientsModal({ open, onClose }: ExportIngredientsModal
     const ok = await copyTextToClipboard(previewText);
     if (ok) {
       setCopiedJustNow(true);
-      showToast('Copied formatted bar inventory for AI');
+      showToast('Copied formatted bar inventory');
       setTimeout(() => setCopiedJustNow(false), 2000);
     } else {
       showToast('Could not access clipboard', 'error');
@@ -102,7 +102,7 @@ export function ExportIngredientsModal({ open, onClose }: ExportIngredientsModal
     if (res === 'shared') {
       showToast('Opened share sheet', 'info');
     } else if (res === 'copied') {
-      showToast('Web Share unavailable — copied to clipboard instead');
+      showToast('Copied to clipboard (Share fallback)');
     } else {
       showToast('Could not share or copy text', 'error');
     }
@@ -112,46 +112,46 @@ export function ExportIngredientsModal({ open, onClose }: ExportIngredientsModal
     <ModalDialog
       open={open}
       onClose={onClose}
-      title="Export Ingredients"
-      subtitle={`${inStockCount} in-stock items formatted for Gemini, ChatGPT, or Notes`}
+      title="Export Cellar List"
+      subtitle={`${inStockCount} stocked items formatted for AI, Messages, or Notes`}
       footer={
         <div className="flex items-center gap-2.5">
           <button
             type="button"
             onClick={() => void handleCopy()}
-            className="flex flex-1 items-center justify-center gap-2 rounded-xl px-4 py-3 text-sm font-semibold transition-opacity hover:opacity-95"
+            className="flex flex-1 items-center justify-center gap-2 rounded-sm border px-4 py-2.5 font-caps text-[10px] font-semibold transition-opacity hover:opacity-95"
             style={{
               backgroundColor: 'var(--accent)',
+              borderColor: 'var(--border-strong)',
               color: 'var(--accent-ink)',
             }}
           >
-            {copiedJustNow ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
-            <span>{copiedJustNow ? 'Copied!' : 'Copy for AI'}</span>
+            {copiedJustNow ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
+            <span>{copiedJustNow ? 'Copied' : 'Copy for AI'}</span>
           </button>
 
           <button
             type="button"
             onClick={() => void handleShare()}
-            className="flex items-center justify-center gap-2 rounded-xl border px-4 py-3 text-sm font-semibold transition-colors hover:opacity-90"
+            className="flex items-center justify-center gap-2 rounded-sm border px-4 py-2.5 font-caps text-[10px] font-semibold transition-colors hover:opacity-90"
             style={{
               backgroundColor: 'var(--bg-surface)',
               borderColor: 'var(--border-strong)',
               color: 'var(--text-primary)',
             }}
           >
-            <Share2 className="h-4 w-4" />
+            <Share2 className="h-3.5 w-3.5" />
             <span>Share…</span>
           </button>
         </div>
       }
     >
       <div className="space-y-5">
-        {/* Opening Prompt + Presets */}
         <section className="space-y-2">
           <div className="flex items-center justify-between gap-2">
             <label
               htmlFor="export-opening-prompt"
-              className="text-xs font-semibold uppercase tracking-wider"
+              className="font-caps text-[10px]"
               style={{ color: 'var(--text-secondary)' }}
             >
               Opening Prompt Line
@@ -163,9 +163,10 @@ export function ExportIngredientsModal({ open, onClose }: ExportIngredientsModal
                 openingPrompt.trim() === (profile.default_export_prompt || DEFAULT_EXPORT_PROMPT)
               }
               onClick={() => void handleSaveDefaultPrompt()}
-              className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-medium transition-opacity disabled:opacity-40"
+              className="inline-flex items-center gap-1 rounded-sm border px-2.5 py-0.5 text-xs italic transition-opacity disabled:opacity-40"
               style={{
                 backgroundColor: 'var(--accent-soft)',
+                borderColor: 'var(--border-subtle)',
                 color: 'var(--accent-bright)',
               }}
             >
@@ -179,7 +180,7 @@ export function ExportIngredientsModal({ open, onClose }: ExportIngredientsModal
             rows={2}
             value={openingPrompt}
             onChange={(e) => setOpeningPrompt(e.target.value)}
-            className="w-full rounded-xl border px-3.5 py-2.5 text-sm outline-none transition-colors"
+            className="w-full rounded-sm border px-3.5 py-2.5 text-[15px] italic outline-none"
             style={{
               backgroundColor: 'var(--bg-inset)',
               borderColor: 'var(--border-subtle)',
@@ -195,7 +196,7 @@ export function ExportIngredientsModal({ open, onClose }: ExportIngredientsModal
                   key={preset.label}
                   type="button"
                   onClick={() => setOpeningPrompt(preset.prompt)}
-                  className="shrink-0 rounded-full border px-3 py-1 text-xs font-medium transition-colors"
+                  className="shrink-0 rounded-sm border px-3 py-1 text-sm italic transition-colors"
                   style={{
                     backgroundColor: active ? 'var(--accent-soft)' : 'var(--bg-surface)',
                     borderColor: active ? 'var(--border-strong)' : 'var(--border-subtle)',
@@ -209,14 +210,10 @@ export function ExportIngredientsModal({ open, onClose }: ExportIngredientsModal
           </div>
         </section>
 
-        {/* Category Checkboxes */}
         <section className="space-y-2">
           <div className="flex items-center justify-between">
-            <span
-              className="text-xs font-semibold uppercase tracking-wider"
-              style={{ color: 'var(--text-secondary)' }}
-            >
-              Include Categories
+            <span className="font-caps text-[10px]" style={{ color: 'var(--text-secondary)' }}>
+              Include Sections
             </span>
             <button
               type="button"
@@ -232,7 +229,7 @@ export function ExportIngredientsModal({ open, onClose }: ExportIngredientsModal
                   pantry_mixers: next,
                 });
               }}
-              className="text-xs font-medium"
+              className="text-xs italic underline underline-offset-4"
               style={{ color: 'var(--accent-bright)' }}
             >
               {Object.values(categories).every(Boolean) ? 'Uncheck all' : 'Check all'}
@@ -242,7 +239,7 @@ export function ExportIngredientsModal({ open, onClose }: ExportIngredientsModal
             {EXPORT_CATEGORIES.map((cat) => (
               <label
                 key={cat.key}
-                className="flex cursor-pointer items-center gap-2.5 rounded-xl border px-3 py-2 text-xs font-medium transition-colors"
+                className="flex cursor-pointer items-center gap-2.5 rounded-sm border px-3 py-2 text-sm transition-colors"
                 style={{
                   backgroundColor: categories[cat.key]
                     ? 'var(--bg-surface)'
@@ -265,17 +262,16 @@ export function ExportIngredientsModal({ open, onClose }: ExportIngredientsModal
           </div>
         </section>
 
-        {/* Formatting Toggles */}
         <section className="grid grid-cols-1 gap-2.5 sm:grid-cols-3">
           <label
-            className="flex cursor-pointer items-center justify-between gap-2 rounded-xl border px-3 py-2.5 text-xs font-medium"
+            className="flex cursor-pointer items-center justify-between gap-2 rounded-sm border px-3 py-2 text-sm italic"
             style={{
               backgroundColor: 'var(--bg-surface)',
               borderColor: 'var(--border-subtle)',
               color: 'var(--text-primary)',
             }}
           >
-            <span>Include bottle tags</span>
+            <span>Include tags</span>
             <input
               type="checkbox"
               checked={includeTags}
@@ -285,7 +281,7 @@ export function ExportIngredientsModal({ open, onClose }: ExportIngredientsModal
           </label>
 
           <label
-            className="flex cursor-pointer items-center justify-between gap-2 rounded-xl border px-3 py-2.5 text-xs font-medium"
+            className="flex cursor-pointer items-center justify-between gap-2 rounded-sm border px-3 py-2 text-sm italic"
             style={{
               backgroundColor: 'var(--bg-surface)',
               borderColor: 'var(--border-subtle)',
@@ -302,7 +298,7 @@ export function ExportIngredientsModal({ open, onClose }: ExportIngredientsModal
           </label>
 
           <div
-            className="flex rounded-xl border p-1"
+            className="flex rounded-sm border p-0.5"
             style={{
               backgroundColor: 'var(--bg-inset)',
               borderColor: 'var(--border-subtle)',
@@ -318,7 +314,7 @@ export function ExportIngredientsModal({ open, onClose }: ExportIngredientsModal
                 key={opt.id}
                 type="button"
                 onClick={() => setFormat(opt.id)}
-                className="flex-1 rounded-lg py-1.5 text-xs font-semibold transition-colors"
+                className="flex-1 rounded-sm py-1 font-caps text-[10px] font-semibold transition-colors"
                 style={{
                   backgroundColor: format === opt.id ? 'var(--accent-soft)' : 'transparent',
                   color: format === opt.id ? 'var(--accent-bright)' : 'var(--text-muted)',
@@ -330,26 +326,26 @@ export function ExportIngredientsModal({ open, onClose }: ExportIngredientsModal
           </div>
         </section>
 
-        {/* Live Preview Box */}
         <section className="space-y-1.5">
           <div className="flex items-center justify-between text-xs">
             <span
-              className="inline-flex items-center gap-1.5 font-semibold uppercase tracking-wider"
+              className="inline-flex items-center gap-1.5 font-caps text-[10px]"
               style={{ color: 'var(--text-secondary)' }}
             >
-              <Sparkles className="h-3.5 w-3.5" style={{ color: 'var(--accent)' }} />
-              Live Preview
+              <Feather className="h-3.5 w-3.5" style={{ color: 'var(--accent)' }} />
+              Draft Dispatch
             </span>
-            <span className="font-measure text-[11px]" style={{ color: 'var(--text-muted)' }}>
-              {previewText.length.toLocaleString()} chars
+            <span className="font-measure text-xs italic" style={{ color: 'var(--text-muted)' }}>
+              {previewText.length.toLocaleString()} characters
             </span>
           </div>
           <pre
-            className="max-h-56 overflow-y-auto whitespace-pre-wrap rounded-xl border p-3.5 font-mono text-xs leading-relaxed"
+            className="max-h-56 overflow-y-auto whitespace-pre-wrap rounded-sm border p-4 text-[14px] leading-relaxed"
             style={{
               backgroundColor: 'var(--bg-inset)',
               borderColor: 'var(--border-subtle)',
               color: 'var(--text-primary)',
+              fontFamily: 'var(--font-body)',
             }}
           >
             {previewText}

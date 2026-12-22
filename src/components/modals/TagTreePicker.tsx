@@ -28,7 +28,7 @@ export function TagTreePicker({
   selectedIds,
   onChange,
   multiple = true,
-  placeholder = 'Search tags (e.g. Jamaican Rum, Bourbon, Sweet Vermouth)...',
+  placeholder = 'Search tags (e.g. Jamaican Rum, Bourbon, Sweet Vermouth)…',
   defaultCategoryGroup = 'spirits',
   allowCreate = true,
   compact = false,
@@ -108,7 +108,6 @@ export function TagTreePicker({
 
   return (
     <div className="space-y-2">
-      {/* Selected Tag Pills */}
       {selectedIds.length > 0 && (
         <div className="flex flex-wrap gap-1.5">
           {selectedIds.map((id) => {
@@ -118,7 +117,7 @@ export function TagTreePicker({
             return (
               <span
                 key={id}
-                className="inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-xs font-medium"
+                className="inline-flex items-center gap-1 rounded-sm border px-2 py-0.5 text-sm italic"
                 style={{
                   backgroundColor: 'var(--accent-soft)',
                   borderColor: 'var(--border-strong)',
@@ -126,16 +125,16 @@ export function TagTreePicker({
                 }}
               >
                 {parent && (
-                  <span className="opacity-65" style={{ color: 'var(--text-secondary)' }}>
+                  <span className="opacity-70" style={{ color: 'var(--text-secondary)' }}>
                     {parent.name} ›
                   </span>
                 )}
-                <span>{tag.name}</span>
+                <span className="font-medium not-italic">{tag.name}</span>
                 <button
                   type="button"
                   onClick={() => onChange(selectedIds.filter((x) => x !== id))}
                   aria-label={`Remove ${tag.name}`}
-                  className="ml-0.5 rounded-full p-0.5 hover:bg-black/20"
+                  className="ml-0.5 p-0.5 hover:opacity-75"
                 >
                   <X className="h-3 w-3" />
                 </button>
@@ -145,10 +144,9 @@ export function TagTreePicker({
         </div>
       )}
 
-      {/* Search Input */}
       <div className="relative">
         <Search
-          className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2"
+          className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2"
           style={{ color: 'var(--text-muted)' }}
         />
         <input
@@ -160,8 +158,8 @@ export function TagTreePicker({
             setOpenDropdown(true);
           }}
           placeholder={placeholder}
-          className={`w-full rounded-xl border pl-9 pr-9 text-sm outline-none transition-colors ${
-            compact ? 'py-2' : 'py-2.5'
+          className={`w-full rounded-sm border pl-8 pr-8 text-[15px] italic outline-none transition-colors ${
+            compact ? 'py-1.5' : 'py-2'
           }`}
           style={{
             backgroundColor: 'var(--bg-inset)',
@@ -177,7 +175,7 @@ export function TagTreePicker({
               setOpenDropdown(false);
             }}
             aria-label="Close tag picker"
-            className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-full p-1"
+            className="absolute right-2 top-1/2 -translate-y-1/2 p-1"
             style={{ color: 'var(--text-muted)' }}
           >
             <X className="h-3.5 w-3.5" />
@@ -185,18 +183,17 @@ export function TagTreePicker({
         )}
       </div>
 
-      {/* Dropdown List */}
       {openDropdown && (
         <div
-          className="rounded-xl border shadow-lg overflow-hidden"
+          className="rounded-sm border shadow-lg overflow-hidden"
           style={{
             backgroundColor: 'var(--bg-surface)',
             borderColor: 'var(--border-strong)',
           }}
         >
-          <div className="max-h-52 overflow-y-auto divide-y" style={{ borderColor: 'var(--border-subtle)' }}>
+          <div className="max-h-52 overflow-y-auto divide-y" style={{ borderColor: 'var(--border-hairline)' }}>
             {filtered.length === 0 ? (
-              <div className="px-3.5 py-3 text-xs" style={{ color: 'var(--text-muted)' }}>
+              <div className="px-3.5 py-3 text-sm italic" style={{ color: 'var(--text-muted)' }}>
                 No matching tags found.
               </div>
             ) : (
@@ -207,7 +204,7 @@ export function TagTreePicker({
                     key={tag.id}
                     type="button"
                     onClick={() => toggleTag(tag.id)}
-                    className="flex w-full items-center justify-between gap-2 px-3.5 py-2 text-left text-sm transition-colors hover:opacity-95"
+                    className="flex w-full items-center justify-between gap-2 px-3.5 py-2 text-left text-[15px] transition-colors hover:opacity-95"
                     style={{
                       backgroundColor: isSelected ? 'var(--accent-soft)' : 'transparent',
                       color: 'var(--text-primary)',
@@ -218,7 +215,7 @@ export function TagTreePicker({
                         <span>{tag.name}</span>
                         {tag.user_id && (
                           <span
-                            className="rounded px-1.5 py-0.5 text-[10px] uppercase tracking-wider"
+                            className="font-caps px-1.5 py-0.5 text-[8px]"
                             style={{
                               backgroundColor: 'var(--bg-inset)',
                               color: 'var(--accent)',
@@ -229,8 +226,8 @@ export function TagTreePicker({
                         )}
                       </div>
                       {breadcrumb !== tag.name && (
-                        <div className="flex items-center gap-0.5 truncate text-[11px]" style={{ color: 'var(--text-muted)' }}>
-                          <span>{breadcrumb}</span>
+                        <div className="truncate text-xs italic" style={{ color: 'var(--text-muted)' }}>
+                          {breadcrumb}
                         </div>
                       )}
                     </div>
@@ -260,18 +257,18 @@ export function TagTreePicker({
                     setShowCreateForm(true);
                     if (query.trim()) setNewName(query.trim());
                   }}
-                  className="flex w-full items-center justify-center gap-1.5 rounded-lg border border-dashed py-1.5 text-xs font-medium transition-colors"
+                  className="flex w-full items-center justify-center gap-1.5 rounded-sm border border-dashed py-1.5 font-caps text-[10px] font-semibold transition-colors"
                   style={{
                     borderColor: 'var(--border-strong)',
                     color: 'var(--accent-bright)',
                   }}
                 >
                   <Plus className="h-3.5 w-3.5" />
-                  Create custom tag{query.trim() ? ` "${query.trim()}"` : ''}
+                  Create custom tag{query.trim() ? ` “${query.trim()}”` : ''}
                 </button>
               ) : (
                 <div className="space-y-2">
-                  <div className="text-xs font-semibold" style={{ color: 'var(--accent-bright)' }}>
+                  <div className="font-caps text-[9px]" style={{ color: 'var(--accent-bright)' }}>
                     New Custom Tag
                   </div>
                   <input
@@ -279,7 +276,7 @@ export function TagTreePicker({
                     value={newName}
                     onChange={(e) => setNewName(e.target.value)}
                     placeholder="e.g. Overproof Jamaican Rum, Smoked Maple"
-                    className="w-full rounded-lg border px-2.5 py-1.5 text-xs outline-none"
+                    className="w-full rounded-sm border px-2.5 py-1.5 text-sm outline-none"
                     style={{
                       backgroundColor: 'var(--bg-elevated)',
                       borderColor: 'var(--border-subtle)',
@@ -290,7 +287,7 @@ export function TagTreePicker({
                     <select
                       value={newParentId}
                       onChange={(e) => setNewParentId(e.target.value)}
-                      className="rounded-lg border px-2 py-1.5 text-xs outline-none"
+                      className="rounded-sm border px-2 py-1.5 text-sm outline-none"
                       style={{
                         backgroundColor: 'var(--bg-elevated)',
                         borderColor: 'var(--border-subtle)',
@@ -308,7 +305,7 @@ export function TagTreePicker({
                       value={newCategory}
                       onChange={(e) => setNewCategory(e.target.value as TagCategoryGroup)}
                       disabled={Boolean(newParentId)}
-                      className="rounded-lg border px-2 py-1.5 text-xs outline-none disabled:opacity-50"
+                      className="rounded-sm border px-2 py-1.5 text-sm outline-none disabled:opacity-50"
                       style={{
                         backgroundColor: 'var(--bg-elevated)',
                         borderColor: 'var(--border-subtle)',
@@ -326,7 +323,7 @@ export function TagTreePicker({
                     <button
                       type="button"
                       onClick={() => setShowCreateForm(false)}
-                      className="rounded-lg px-2.5 py-1 text-xs"
+                      className="px-2.5 py-1 font-caps text-[10px]"
                       style={{ color: 'var(--text-muted)' }}
                     >
                       Cancel
@@ -335,13 +332,14 @@ export function TagTreePicker({
                       type="button"
                       disabled={creating || !newName.trim()}
                       onClick={() => void handleCreateCustomTag()}
-                      className="rounded-lg px-3 py-1 text-xs font-semibold disabled:opacity-40"
+                      className="rounded-sm border px-3 py-1 font-caps text-[10px] font-semibold disabled:opacity-40"
                       style={{
                         backgroundColor: 'var(--accent)',
+                        borderColor: 'var(--border-strong)',
                         color: 'var(--accent-ink)',
                       }}
                     >
-                      {creating ? 'Adding...' : 'Add & Select'}
+                      {creating ? 'Adding…' : 'Add & Select'}
                     </button>
                   </div>
                 </div>

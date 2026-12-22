@@ -1,74 +1,94 @@
 @import "tailwindcss";
 
 @theme {
-  --font-serif: "Cormorant Garamond", Georgia, "Times New Roman", serif;
-  --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  --font-serif: "Cormorant Garamond", "EB Garamond", Georgia, "Times New Roman", serif;
+  --font-body: "EB Garamond", Georgia, "Times New Roman", serif;
+  --font-caps: "Cinzel", "Cormorant Garamond", Georgia, serif;
+  --font-sans: "EB Garamond", Georgia, "Times New Roman", serif;
+  --font-mono: "EB Garamond", Georgia, "Times New Roman", serif;
 }
 
+/* ============================================================================
+   DARK MODE — Candlelit Smoked Vellum & Aged Brass Menu
+   ============================================================================ */
 :root {
   color-scheme: dark;
-  --bg-canvas: #0e0c0a;
-  --bg-elevated: #171310;
-  --bg-surface: #1f1915;
-  --bg-surface-hover: #28211b;
-  --bg-inset: #130f0c;
-  --border-subtle: rgba(212, 155, 75, 0.14);
-  --border-strong: rgba(212, 155, 75, 0.30);
-  --text-primary: #f4ede2;
-  --text-secondary: #bdb09e;
-  --text-muted: #887b6b;
-  --accent: #d49b4b;
-  --accent-bright: #e7b971;
-  --accent-soft: rgba(212, 155, 75, 0.14);
-  --accent-ink: #17110a;
-  --status-ready-bg: rgba(56, 158, 108, 0.16);
-  --status-ready-text: #6cd6a0;
-  --status-ready-border: rgba(56, 158, 108, 0.32);
-  --status-amber-bg: rgba(224, 152, 59, 0.16);
-  --status-amber-text: #f1b663;
-  --status-amber-border: rgba(224, 152, 59, 0.32);
-  --status-muted-bg: rgba(136, 123, 107, 0.16);
-  --status-muted-text: #a79a8a;
-  --status-muted-border: rgba(136, 123, 107, 0.28);
-  --status-danger-bg: rgba(206, 78, 78, 0.16);
-  --status-danger-text: #f08a8a;
-  --status-danger-border: rgba(206, 78, 78, 0.32);
-  --shadow-card: 0 10px 30px rgba(0, 0, 0, 0.36);
-  --shadow-floating: 0 14px 36px rgba(0, 0, 0, 0.55);
+  --bg-canvas: #130f0b;
+  --bg-elevated: #1b1510;
+  --bg-surface: #221b14;
+  --bg-surface-hover: #2a2118;
+  --bg-inset: #15100c;
+  --border-subtle: rgba(206, 165, 102, 0.22);
+  --border-strong: rgba(214, 173, 108, 0.44);
+  --border-hairline: rgba(206, 165, 102, 0.12);
+  --text-primary: #efe4d0;
+  --text-secondary: #c4b399;
+  --text-muted: #917f67;
+  --accent: #c99950;
+  --accent-bright: #e2b974;
+  --accent-soft: rgba(201, 153, 80, 0.14);
+  --accent-ink: #161009;
+  --seal-bg: #7e2d24;
+  --seal-border: rgba(226, 185, 116, 0.55);
+  --seal-text: #f5ebd8;
+  --status-ready-bg: rgba(74, 146, 102, 0.13);
+  --status-ready-text: #85c79c;
+  --status-ready-border: rgba(122, 186, 145, 0.36);
+  --status-amber-bg: rgba(210, 148, 62, 0.13);
+  --status-amber-text: #e6b364;
+  --status-amber-border: rgba(224, 168, 86, 0.38);
+  --status-muted-bg: rgba(145, 127, 103, 0.12);
+  --status-muted-text: #a5947e;
+  --status-muted-border: rgba(145, 127, 103, 0.30);
+  --status-danger-bg: rgba(186, 72, 62, 0.16);
+  --status-danger-text: #e5938a;
+  --status-danger-border: rgba(204, 96, 86, 0.38);
+  --paper-vignette: radial-gradient(ellipse 90% 80% at 50% 35%, rgba(214, 168, 98, 0.05) 0%, transparent 58%, rgba(4, 2, 1, 0.58) 100%);
+  --grain-opacity: 0.075;
+  --shadow-card: 0 6px 20px rgba(0, 0, 0, 0.42), inset 0 0 0 1px rgba(214, 173, 108, 0.08);
+  --shadow-floating: 0 10px 26px rgba(0, 0, 0, 0.62);
 }
 
+/* ============================================================================
+   LIGHT MODE — Hand-Printed Aged Parchment Scroll & Sepia Ink
+   ============================================================================ */
 :root[data-theme="light"],
 :root:has(> head > meta[name="color-scheme"][content="light"]) {
   color-scheme: light;
-  --bg-canvas: #f7f2e9;
-  --bg-elevated: #fffcf7;
-  --bg-surface: #f2eadc;
-  --bg-surface-hover: #e8decb;
-  --bg-inset: #ebe2d2;
-  --border-subtle: rgba(112, 79, 36, 0.16);
-  --border-strong: rgba(112, 79, 36, 0.34);
-  --text-primary: #1f1812;
-  --text-secondary: #584a3c;
-  --text-muted: #7f6f5e;
-  --accent: #a66c22;
-  --accent-bright: #8a5615;
-  --accent-soft: rgba(166, 108, 34, 0.13);
-  --accent-ink: #fffaf2;
-  --status-ready-bg: rgba(31, 122, 77, 0.12);
-  --status-ready-text: #18653f;
-  --status-ready-border: rgba(31, 122, 77, 0.28);
-  --status-amber-bg: rgba(186, 108, 18, 0.13);
-  --status-amber-text: #945208;
-  --status-amber-border: rgba(186, 108, 18, 0.30);
-  --status-muted-bg: rgba(110, 96, 80, 0.12);
-  --status-muted-text: #5d5144;
-  --status-muted-border: rgba(110, 96, 80, 0.24);
-  --status-danger-bg: rgba(185, 50, 50, 0.12);
-  --status-danger-text: #a12626;
-  --status-danger-border: rgba(185, 50, 50, 0.28);
-  --shadow-card: 0 8px 24px rgba(48, 32, 16, 0.08);
-  --shadow-floating: 0 12px 30px rgba(48, 32, 16, 0.16);
+  --bg-canvas: #efe5cf;
+  --bg-elevated: #f8f1e1;
+  --bg-surface: #f2e8d3;
+  --bg-surface-hover: #e9dcc2;
+  --bg-inset: #e8dcc4;
+  --border-subtle: rgba(78, 53, 28, 0.24);
+  --border-strong: rgba(78, 53, 28, 0.48);
+  --border-hairline: rgba(78, 53, 28, 0.13);
+  --text-primary: #241a12;
+  --text-secondary: #53402f;
+  --text-muted: #7c6752;
+  --accent: #7f2b22;
+  --accent-bright: #6d221a;
+  --accent-soft: rgba(127, 43, 34, 0.09);
+  --accent-ink: #faf3e4;
+  --seal-bg: #7f2b22;
+  --seal-border: rgba(248, 241, 225, 0.55);
+  --seal-text: #faf3e4;
+  --status-ready-bg: rgba(38, 94, 62, 0.09);
+  --status-ready-text: #225839;
+  --status-ready-border: rgba(38, 94, 62, 0.36);
+  --status-amber-bg: rgba(156, 88, 20, 0.10);
+  --status-amber-text: #84480b;
+  --status-amber-border: rgba(156, 88, 20, 0.36);
+  --status-muted-bg: rgba(98, 80, 62, 0.08);
+  --status-muted-text: #62503e;
+  --status-muted-border: rgba(98, 80, 62, 0.28);
+  --status-danger-bg: rgba(154, 42, 34, 0.10);
+  --status-danger-text: #8b2019;
+  --status-danger-border: rgba(154, 42, 34, 0.34);
+  --paper-vignette: radial-gradient(ellipse 92% 85% at 50% 40%, rgba(255, 250, 238, 0.45) 0%, transparent 56%, rgba(122, 92, 54, 0.22) 100%);
+  --grain-opacity: 0.095;
+  --shadow-card: 0 3px 12px rgba(68, 46, 22, 0.09), inset 0 0 0 1px rgba(78, 53, 28, 0.08);
+  --shadow-floating: 0 8px 22px rgba(68, 46, 22, 0.24);
 }
 
 @layer base {
@@ -76,7 +96,9 @@
   body {
     background-color: var(--bg-canvas);
     color: var(--text-primary);
-    font-family: var(--font-sans);
+    font-family: var(--font-body);
+    font-size: 16px;
+    line-height: 1.5;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     min-height: 100dvh;
@@ -84,10 +106,28 @@
   }
 
   body {
-    background-image:
-      radial-gradient(ellipse 80% 50% at 50% -10%, rgba(212, 155, 75, 0.09), transparent 65%),
-      radial-gradient(circle at 85% 95%, rgba(160, 102, 42, 0.06), transparent 45%);
+    position: relative;
+    background-image: var(--paper-vignette);
     background-attachment: fixed;
+  }
+
+  /* Organic cotton-rag / aged scroll paper grain texture */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 60;
+    opacity: var(--grain-opacity);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='paper'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23paper)'/%3E%3C/svg%3E");
+    background-repeat: repeat;
+  }
+
+  input,
+  textarea,
+  select,
+  button {
+    font-family: inherit;
   }
 
   /* Native modal dialog scroll-chaining protection (Modern Web Guidance) */
@@ -105,30 +145,153 @@
   dialog::backdrop {
     overflow: hidden;
     overscroll-behavior: contain;
-    background: rgba(8, 6, 4, 0.72);
-    backdrop-filter: blur(6px);
+    background: rgba(12, 8, 5, 0.72);
+    backdrop-filter: blur(3px);
   }
 }
 
+/* ============================================================================
+   PRINTED MENU TYPOGRAPHY & ORNAMENTS
+   ============================================================================ */
+
 .font-display {
   font-family: var(--font-serif);
-  letter-spacing: -0.01em;
+  letter-spacing: 0.005em;
+}
+
+.font-caps {
+  font-family: var(--font-caps);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
 }
 
 .font-measure {
-  font-family: var(--font-mono);
-  font-variant-numeric: tabular-nums;
+  font-family: var(--font-body);
+  font-variant-numeric: lining-nums tabular-nums;
+  letter-spacing: 0.02em;
 }
 
+/* Printed scroll folio panel with double-hairline engraved frame */
 .surface-card {
   background-color: var(--bg-elevated);
   border: 1px solid var(--border-subtle);
+  border-radius: 3px;
   box-shadow: var(--shadow-card);
+  position: relative;
+}
+
+.menu-frame {
+  background-color: var(--bg-elevated);
+  border: 1px solid var(--border-strong);
+  border-radius: 2px;
+  box-shadow:
+    var(--shadow-card),
+    inset 0 0 0 4px var(--bg-elevated),
+    inset 0 0 0 5px var(--border-hairline);
 }
 
 .surface-inset {
   background-color: var(--bg-inset);
   border: 1px solid var(--border-subtle);
+  border-radius: 2px;
+}
+
+/* Ornamental cocktail menu card with subtle corner brackets */
+.menu-entry {
+  background-color: var(--bg-elevated);
+  border: 1px solid var(--border-subtle);
+  border-radius: 2px;
+  box-shadow: var(--shadow-card);
+  position: relative;
+  transition: border-color 180ms ease, background-color 180ms ease, transform 180ms ease;
+}
+
+.menu-entry::before,
+.menu-entry::after {
+  content: "";
+  position: absolute;
+  width: 9px;
+  height: 9px;
+  pointer-events: none;
+  border-color: var(--border-strong);
+  opacity: 0.7;
+  transition: opacity 180ms ease;
+}
+
+.menu-entry::before {
+  top: 5px;
+  left: 5px;
+  border-top: 1px solid var(--border-strong);
+  border-left: 1px solid var(--border-strong);
+}
+
+.menu-entry::after {
+  bottom: 5px;
+  right: 5px;
+  border-bottom: 1px solid var(--border-strong);
+  border-right: 1px solid var(--border-strong);
+}
+
+.menu-entry:hover {
+  border-color: var(--border-strong);
+  background-color: var(--bg-surface);
+}
+
+.menu-entry:hover::before,
+.menu-entry:hover::after {
+  opacity: 1;
+}
+
+/* Letterpress ink stamp badge */
+.ink-stamp {
+  border-radius: 2px;
+  font-family: var(--font-caps);
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+  font-size: 0.65rem;
+  line-height: 1.25;
+}
+
+/* Ornamental section rule with centered diamond */
+.menu-rule {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  color: var(--accent);
+}
+
+.menu-rule::before,
+.menu-rule::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(
+    to right,
+    transparent,
+    var(--border-strong) 25%,
+    var(--border-strong) 75%,
+    transparent
+  );
+}
+
+/* Dotted cocktail recipe leader line */
+.menu-leader {
+  flex: 1;
+  border-bottom: 1px dotted var(--border-strong);
+  margin: 0 0.5rem;
+  transform: translateY(-4px);
+  min-width: 1.25rem;
+}
+
+/* Wax seal floating action button */
+.wax-seal {
+  background: radial-gradient(circle at 35% 30%, color-mix(in srgb, var(--seal-bg) 82%, white 18%), var(--seal-bg) 72%);
+  color: var(--seal-text);
+  border: 1.5px solid var(--seal-border);
+  box-shadow:
+    var(--shadow-floating),
+    inset 0 0 0 3px rgba(0, 0, 0, 0.18),
+    inset 0 0 0 4px var(--seal-border);
 }
 
 /* Hide scrollbars cleanly for horizontal filter chip strips */

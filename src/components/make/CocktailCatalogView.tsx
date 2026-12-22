@@ -1,8 +1,8 @@
 import { useMemo, useState } from 'react';
 import {
   Dices,
+  Feather,
   Search,
-  Sparkles,
   Star,
   X,
 } from 'lucide-react';
@@ -53,11 +53,9 @@ export function CocktailCatalogView({
   const [favoritesOnly, setFavoritesOnly] = useState(false);
   const [communityScope, setCommunityScope] = useState<'curated' | 'all'>('curated');
 
-  // Dealer's Choice modal state
   const [dealersChoiceOpen, setDealersChoiceOpen] = useState(false);
   const [pickedEval, setPickedEval] = useState<RecipeEvaluation | null>(null);
 
-  // Scoped base recipe pool for Make vs Community
   const scopedEvaluations = useMemo(() => {
     const filteredRecipes = recipes.filter((r) => {
       if (mode === 'community') {
@@ -65,7 +63,6 @@ export function CocktailCatalogView({
         if (communityScope === 'curated') return r.is_curated;
         return true;
       }
-      // Make tab: user's private recipes + curated/public recipes so new users never face an empty screen
       return r.author_id === profile.id || r.is_curated || r.is_public;
     });
 
@@ -74,7 +71,6 @@ export function CocktailCatalogView({
       .filter((ev): ev is RecipeEvaluation => Boolean(ev));
   }, [recipes, mode, communityScope, profile.id, evaluationsByRecipeId]);
 
-  // Apply search, style, spirit, and favorites filters BEFORE readiness counts
   const preReadinessEvaluations = useMemo(() => {
     return scopedEvaluations.filter((ev) => {
       const meta = metaByRecipeId.get(ev.recipe.id);
@@ -116,7 +112,6 @@ export function CocktailCatalogView({
       return true;
     });
 
-    // Sort: Ready first, then Missing 1, then Missing 2+, with Favorites prioritized within each tier
     const rank = { ready: 0, missing_1: 1, missing_many: 2 };
     return [...list].sort((a, b) => {
       if (rank[a.readiness] !== rank[b.readiness]) {
@@ -167,112 +162,110 @@ export function CocktailCatalogView({
   const inStockCount = barItems.filter((b) => b.in_stock).length;
 
   return (
-    <div className="space-y-4">
-      {/* Header */}
-      <header className="flex items-end justify-between gap-3">
-        <div>
-          <p
-            className="text-[11px] font-semibold uppercase tracking-[0.2em]"
-            style={{ color: 'var(--accent)' }}
-          >
-            {mode === 'make' ? 'House Pour · Tonight’s Menu' : 'Community · Evaluated Against Your Bar'}
-          </p>
-          <h1
-            className="font-display mt-0.5 text-3xl sm:text-4xl font-semibold tracking-tight"
-            style={{ color: 'var(--text-primary)' }}
-          >
-            {mode === 'make' ? 'What Are We Making?' : 'Community Pour List'}
-          </h1>
+    <div className="space-y-5">
+      {/* Printed Cocktail Menu Masthead */}
+      <header className="text-center space-y-2 pt-1 pb-2">
+        <div className="menu-rule mx-auto max-w-md text-xs">
+          <span className="font-caps text-[10px]" style={{ color: 'var(--accent)' }}>
+            {mode === 'make' ? 'House Pour · Evening List' : 'The Society · Checked Against Your Cellar'}
+          </span>
         </div>
 
-        <div className="flex items-center gap-2">
+        <h1
+          className="font-display text-4xl sm:text-5xl font-semibold italic tracking-tight"
+          style={{ color: 'var(--text-primary)' }}
+        >
+          {mode === 'make' ? 'Tonight’s Libations' : 'Community Pour List'}
+        </h1>
+
+        <div className="flex flex-wrap items-center justify-center gap-2.5 pt-1.5">
           {mode === 'make' && (
             <button
               type="button"
               onClick={onOpenExport}
               title="Export Ingredients for AI"
               aria-label="Export Ingredients"
-              className="flex h-10 items-center gap-1.5 rounded-xl border px-3 text-xs font-semibold transition-colors hover:opacity-90"
+              className="inline-flex items-center gap-1.5 rounded-sm border px-3.5 py-1.5 font-caps text-[10px] font-semibold transition-colors hover:opacity-90"
               style={{
                 backgroundColor: 'var(--bg-elevated)',
                 borderColor: 'var(--border-strong)',
                 color: 'var(--accent-bright)',
               }}
             >
-              <Sparkles className="h-4 w-4" />
-              <span className="hidden sm:inline">Export</span>
+              <Feather className="h-3.5 w-3.5" />
+              <span>Export Cellar</span>
             </button>
           )}
           <button
             type="button"
             onClick={rollDealersChoice}
             disabled={visibleEvaluations.length === 0}
-            className="flex h-10 items-center gap-1.5 rounded-xl px-3.5 text-xs font-semibold transition-opacity hover:opacity-95 disabled:opacity-40"
+            className="inline-flex items-center gap-1.5 rounded-sm border px-4 py-1.5 font-caps text-[10px] font-semibold transition-opacity hover:opacity-95 disabled:opacity-40"
             style={{
               backgroundColor: 'var(--accent)',
+              borderColor: 'var(--border-strong)',
               color: 'var(--accent-ink)',
             }}
           >
-            <Dices className="h-4 w-4" />
+            <Dices className="h-3.5 w-3.5" />
             <span>Dealer’s Choice</span>
           </button>
         </div>
+
+        {mode === 'community' && (
+          <div className="pt-2">
+            <div
+              className="inline-flex border-b"
+              style={{ borderColor: 'var(--border-subtle)' }}
+            >
+              {(
+                [
+                  { id: 'curated', label: 'House Curated' },
+                  { id: 'all', label: 'All Community' },
+                ] as const
+              ).map((opt) => {
+                const active = communityScope === opt.id;
+                return (
+                  <button
+                    key={opt.id}
+                    type="button"
+                    onClick={() => setCommunityScope(opt.id)}
+                    className="font-caps px-4 py-2 text-[10px] font-semibold transition-colors"
+                    style={{
+                      color: active ? 'var(--accent-bright)' : 'var(--text-muted)',
+                      borderBottom: active ? '2px solid var(--accent)' : '2px solid transparent',
+                    }}
+                  >
+                    {opt.label}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        )}
       </header>
 
-      {/* Community Scope Toggle */}
-      {mode === 'community' && (
-        <div
-          className="inline-flex rounded-xl border p-1"
-          style={{
-            backgroundColor: 'var(--bg-elevated)',
-            borderColor: 'var(--border-subtle)',
-          }}
-        >
-          {(
-            [
-              { id: 'curated', label: 'House Curated' },
-              { id: 'all', label: 'All Community' },
-            ] as const
-          ).map((opt) => {
-            const active = communityScope === opt.id;
-            return (
-              <button
-                key={opt.id}
-                type="button"
-                onClick={() => setCommunityScope(opt.id)}
-                className="rounded-lg px-3.5 py-1.5 text-xs font-semibold transition-all"
-                style={{
-                  backgroundColor: active ? 'var(--accent-soft)' : 'transparent',
-                  color: active ? 'var(--accent-bright)' : 'var(--text-secondary)',
-                }}
-              >
-                {opt.label}
-              </button>
-            );
-          })}
-        </div>
-      )}
-
-      {/* Sticky Search + Readiness Strip */}
+      {/* Sticky Ledger Search & Index Filters */}
       <div
-        className="sticky top-0 z-20 -mx-4 space-y-2.5 border-b px-4 py-3 backdrop-blur-xl sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8"
+        className="sticky top-0 z-20 -mx-4 space-y-3 border-y px-4 py-3 backdrop-blur-md sm:-mx-6 sm:px-6 lg:-mx-10 lg:px-10"
         style={{
-          backgroundColor: 'color-mix(in srgb, var(--bg-canvas) 88%, transparent)',
+          backgroundColor: 'color-mix(in srgb, var(--bg-canvas) 92%, transparent)',
           borderColor: 'var(--border-subtle)',
         }}
       >
+        {/* Ledger Search Line */}
         <div className="flex items-center gap-2">
           <div className="relative flex-1">
             <Search
-              className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2"
+              className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2"
               style={{ color: 'var(--text-muted)' }}
             />
             <input
               type="search"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search drinks, bottles, tags, or tasting notes..."
-              className="w-full rounded-xl border py-2.5 pl-10 pr-9 text-sm outline-none transition-colors"
+              placeholder="Search drinks, spirits, tags, or tasting notes…"
+              className="w-full rounded-sm border py-2 pl-9 pr-8 text-[15px] italic outline-none transition-colors"
               style={{
                 backgroundColor: 'var(--bg-elevated)',
                 borderColor: search ? 'var(--accent)' : 'var(--border-subtle)',
@@ -284,7 +277,7 @@ export function CocktailCatalogView({
                 type="button"
                 onClick={() => setSearch('')}
                 aria-label="Clear search"
-                className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-full p-1"
+                className="absolute right-2 top-1/2 -translate-y-1/2 p-1"
                 style={{ color: 'var(--text-muted)' }}
               >
                 <X className="h-3.5 w-3.5" />
@@ -297,7 +290,7 @@ export function CocktailCatalogView({
             onClick={() => setFavoritesOnly((v) => !v)}
             aria-label="Toggle favorites only"
             aria-pressed={favoritesOnly}
-            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border transition-colors"
+            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-sm border transition-colors"
             style={{
               backgroundColor: favoritesOnly ? 'var(--accent-soft)' : 'var(--bg-elevated)',
               borderColor: favoritesOnly ? 'var(--border-strong)' : 'var(--border-subtle)',
@@ -308,14 +301,14 @@ export function CocktailCatalogView({
           </button>
         </div>
 
-        {/* Readiness Toggle Pills */}
+        {/* Readiness Index Tabs */}
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="flex items-center gap-1.5">
+          <div className="flex flex-wrap items-center gap-1.5">
             {(
               [
                 { id: 'ready', label: 'Can Make Now', count: counts.ready },
                 { id: 'missing_1', label: 'Missing 1', count: counts.missing1 },
-                { id: 'all', label: 'All', count: counts.all },
+                { id: 'all', label: 'Full List', count: counts.all },
               ] as const
             ).map((pill) => {
               const active = readiness === pill.id;
@@ -324,7 +317,7 @@ export function CocktailCatalogView({
                   key={pill.id}
                   type="button"
                   onClick={() => setReadiness(pill.id)}
-                  className="inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-semibold transition-all"
+                  className="ink-stamp inline-flex items-center gap-1.5 border px-2.5 py-1 font-semibold transition-all"
                   style={{
                     backgroundColor: active
                       ? pill.id === 'ready'
@@ -350,7 +343,7 @@ export function CocktailCatalogView({
                   }}
                 >
                   <span>{pill.label}</span>
-                  <span className="font-measure text-[11px] opacity-80">{pill.count}</span>
+                  <span className="font-measure opacity-80">({pill.count})</span>
                 </button>
               );
             })}
@@ -365,22 +358,22 @@ export function CocktailCatalogView({
                 setSelectedSpirits([]);
                 setFavoritesOnly(false);
               }}
-              className="text-xs font-medium underline underline-offset-2"
+              className="text-xs italic underline underline-offset-4"
               style={{ color: 'var(--accent-bright)' }}
             >
-              Reset filters
+              Clear index
             </button>
           )}
         </div>
 
-        {/* Scrollable Drink Style & Base Spirit Chips */}
+        {/* Classic Menu Chapter Filter Strips */}
         <div className="space-y-1.5">
           <div className="no-scrollbar flex items-center gap-1.5 overflow-x-auto pb-0.5">
             <span
-              className="shrink-0 pr-1 text-[10px] font-semibold uppercase tracking-widest"
+              className="font-caps shrink-0 pr-1 text-[9px]"
               style={{ color: 'var(--text-muted)' }}
             >
-              Style
+              Style ·
             </span>
             {DRINK_STYLES.map((style) => {
               const active = selectedStyles.includes(style);
@@ -389,10 +382,10 @@ export function CocktailCatalogView({
                   key={style}
                   type="button"
                   onClick={() => toggleStyle(style)}
-                  className="shrink-0 rounded-full border px-2.5 py-1 text-xs font-medium transition-colors"
+                  className="shrink-0 rounded-sm border px-2.5 py-0.5 text-sm italic transition-colors"
                   style={{
-                    backgroundColor: active ? 'var(--accent-soft)' : 'var(--bg-elevated)',
-                    borderColor: active ? 'var(--border-strong)' : 'var(--border-subtle)',
+                    backgroundColor: active ? 'var(--accent-soft)' : 'transparent',
+                    borderColor: active ? 'var(--border-strong)' : 'var(--border-hairline)',
                     color: active ? 'var(--accent-bright)' : 'var(--text-secondary)',
                   }}
                 >
@@ -404,10 +397,10 @@ export function CocktailCatalogView({
 
           <div className="no-scrollbar flex items-center gap-1.5 overflow-x-auto pb-0.5">
             <span
-              className="shrink-0 pr-1 text-[10px] font-semibold uppercase tracking-widest"
+              className="font-caps shrink-0 pr-1 text-[9px]"
               style={{ color: 'var(--text-muted)' }}
             >
-              Base
+              Spirit ·
             </span>
             {BASE_SPIRIT_FILTERS.map((spirit) => {
               const active = selectedSpirits.includes(spirit.id);
@@ -416,10 +409,10 @@ export function CocktailCatalogView({
                   key={spirit.id}
                   type="button"
                   onClick={() => toggleSpirit(spirit.id)}
-                  className="shrink-0 rounded-full border px-2.5 py-1 text-xs font-medium transition-colors"
+                  className="shrink-0 rounded-sm border px-2.5 py-0.5 text-sm italic transition-colors"
                   style={{
-                    backgroundColor: active ? 'var(--accent-soft)' : 'var(--bg-elevated)',
-                    borderColor: active ? 'var(--border-strong)' : 'var(--border-subtle)',
+                    backgroundColor: active ? 'var(--accent-soft)' : 'transparent',
+                    borderColor: active ? 'var(--border-strong)' : 'var(--border-hairline)',
                     color: active ? 'var(--accent-bright)' : 'var(--text-secondary)',
                   }}
                 >
@@ -431,81 +424,77 @@ export function CocktailCatalogView({
         </div>
       </div>
 
-      {/* Empty Bar Nudge (e.g. brand-new Supabase account) */}
+      {/* Empty Cellar Notice */}
       {inStockCount === 0 && (
-        <div
-          className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-2xl border p-4"
-          style={{
-            backgroundColor: 'var(--bg-elevated)',
-            borderColor: 'var(--border-strong)',
-          }}
-        >
+        <div className="menu-frame flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-5">
           <div>
-            <h3 className="text-sm font-semibold" style={{ color: 'var(--text-primary)' }}>
-              Your bar shelf is empty
+            <h3 className="font-display text-2xl font-semibold italic" style={{ color: 'var(--text-primary)' }}>
+              Your cellar shelf is empty
             </h3>
-            <p className="mt-0.5 text-xs" style={{ color: 'var(--text-secondary)' }}>
-              Stock bottles in My Bar or load the starter Demo Bar Pack to see live hierarchical matching right away.
+            <p className="mt-0.5 text-sm italic" style={{ color: 'var(--text-secondary)' }}>
+              Stock bottles in your Cellar or load the starter pack to see live pours matched against your bar.
             </p>
           </div>
           <div className="flex shrink-0 items-center gap-2">
             <button
               type="button"
               onClick={() => void loadDemoBarPack()}
-              className="rounded-xl px-3.5 py-2 text-xs font-semibold"
-              style={{ backgroundColor: 'var(--accent)', color: 'var(--accent-ink)' }}
+              className="rounded-sm border px-3.5 py-2 font-caps text-[10px] font-semibold"
+              style={{
+                backgroundColor: 'var(--accent)',
+                borderColor: 'var(--border-strong)',
+                color: 'var(--accent-ink)',
+              }}
             >
-              Load Demo Bar Pack
+              Load Starter Bar
             </button>
             <button
               type="button"
               onClick={onGoToBar}
-              className="rounded-xl border px-3.5 py-2 text-xs font-semibold"
+              className="rounded-sm border px-3.5 py-2 font-caps text-[10px] font-semibold"
               style={{
                 backgroundColor: 'var(--bg-surface)',
                 borderColor: 'var(--border-subtle)',
                 color: 'var(--text-primary)',
               }}
             >
-              Open My Bar
+              Open Cellar
             </button>
           </div>
         </div>
       )}
 
-      {/* Collapsible "What to Buy Next" Insight Bar inside Missing 1 */}
+      {/* Collapsible "What to Buy Next" Cellar Slip inside Missing 1 */}
       {readiness === 'missing_1' && (
         <WhatToBuyNextBar suggestions={buyNextSuggestions} />
       )}
 
-      {/* Recipe Grid */}
+      {/* Cocktail Menu Listings */}
       {visibleEvaluations.length === 0 ? (
-        <div
-          className="surface-card rounded-2xl px-6 py-12 text-center"
-        >
-          <p className="font-display text-2xl font-semibold" style={{ color: 'var(--text-primary)' }}>
-            No cocktails match these filters
+        <div className="menu-frame px-6 py-12 text-center">
+          <p className="font-display text-3xl font-semibold italic" style={{ color: 'var(--text-primary)' }}>
+            No libations match this selection
           </p>
-          <p className="mx-auto mt-1.5 max-w-sm text-sm" style={{ color: 'var(--text-muted)' }}>
-            Try switching to “Missing 1” or “All”, or clear a style/spirit filter to explore more pours.
+          <p className="mx-auto mt-1.5 max-w-sm text-sm italic" style={{ color: 'var(--text-muted)' }}>
+            Switch to “Missing 1” or “Full List”, or clear a style filter to peruse the full house repertoire.
           </p>
           {readiness !== 'all' && (
             <button
               type="button"
               onClick={() => setReadiness('all')}
-              className="mt-4 rounded-full border px-4 py-2 text-xs font-semibold"
+              className="mt-4 rounded-sm border px-4 py-2 font-caps text-[10px] font-semibold"
               style={{
                 backgroundColor: 'var(--bg-surface)',
                 borderColor: 'var(--border-strong)',
                 color: 'var(--accent-bright)',
               }}
             >
-              Show All Recipes ({counts.all})
+              View Full List ({counts.all})
             </button>
           )}
         </div>
       ) : (
-        <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 xl:grid-cols-3">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
           {visibleEvaluations.map((ev) => (
             <RecipeCard
               key={ev.recipe.id}

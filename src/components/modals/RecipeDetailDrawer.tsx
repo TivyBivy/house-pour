@@ -10,7 +10,6 @@ import {
   Sparkles,
   Star,
   Trash2,
-  Wine,
 } from 'lucide-react';
 import type { Recipe, UnitPreference } from '../../types/domain';
 import { useAppState } from '../../context/AppStateContext';
@@ -126,19 +125,19 @@ export function RecipeDetailDrawer({
       title={recipe.name}
       subtitle={
         recipe.is_curated
-          ? 'House Curated Classic'
+          ? '✦ House Curated Classic'
           : isAuthor
             ? recipe.is_public
-              ? 'Your Recipe · Shared with Community'
-              : 'Your Private Recipe'
-            : `Shared by ${recipe.author_display_name}`
+              ? 'Personal Recipe · Shared with Society'
+              : 'Personal Private Folio'
+            : `Inscribed by ${recipe.author_display_name}`
       }
       headerActions={
         <button
           type="button"
           onClick={() => void upsertUserRecipeMeta(recipe.id, { is_favorite: !isFavorite })}
           aria-label={isFavorite ? 'Remove favorite' : 'Add to favorites'}
-          className="flex h-9 w-9 items-center justify-center rounded-full border transition-colors"
+          className="flex h-9 w-9 items-center justify-center rounded-sm border transition-colors"
           style={{
             backgroundColor: isFavorite ? 'var(--accent-soft)' : 'var(--bg-surface)',
             borderColor: isFavorite ? 'var(--border-strong)' : 'var(--border-subtle)',
@@ -152,14 +151,14 @@ export function RecipeDetailDrawer({
         <div className="space-y-2.5">
           {confirmDelete ? (
             <div className="flex items-center justify-between gap-2">
-              <span className="text-xs font-medium" style={{ color: 'var(--status-danger-text)' }}>
-                Permanently delete “{recipe.name}”?
+              <span className="text-sm italic" style={{ color: 'var(--status-danger-text)' }}>
+                Remove “{recipe.name}” permanently?
               </span>
               <div className="flex items-center gap-2">
                 <button
                   type="button"
                   onClick={() => setConfirmDelete(false)}
-                  className="rounded-xl px-3 py-2 text-xs font-semibold"
+                  className="rounded-sm px-3 py-1.5 font-caps text-[10px] font-semibold"
                   style={{ color: 'var(--text-secondary)' }}
                 >
                   Cancel
@@ -167,7 +166,7 @@ export function RecipeDetailDrawer({
                 <button
                   type="button"
                   onClick={() => void handleDelete()}
-                  className="rounded-xl border px-3.5 py-2 text-xs font-semibold"
+                  className="rounded-sm border px-3.5 py-1.5 font-caps text-[10px] font-semibold"
                   style={{
                     backgroundColor: 'var(--status-danger-bg)',
                     borderColor: 'var(--status-danger-border)',
@@ -183,14 +182,15 @@ export function RecipeDetailDrawer({
               <button
                 type="button"
                 onClick={() => void handleFork()}
-                className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl px-3.5 py-2.5 text-xs font-semibold transition-opacity hover:opacity-95"
+                className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-sm border px-3.5 py-2.5 font-caps text-[10px] font-semibold transition-opacity hover:opacity-95"
                 style={{
                   backgroundColor: 'var(--accent)',
+                  borderColor: 'var(--border-strong)',
                   color: 'var(--accent-ink)',
                 }}
               >
                 <GitFork className="h-3.5 w-3.5" />
-                Fork to My Recipes
+                Fork to My Book
               </button>
 
               {canManage && (
@@ -201,7 +201,7 @@ export function RecipeDetailDrawer({
                       onClose();
                       onEditRecipe(recipe);
                     }}
-                    className="inline-flex items-center gap-1.5 rounded-xl border px-3.5 py-2.5 text-xs font-semibold"
+                    className="inline-flex items-center gap-1.5 rounded-sm border px-3 py-2.5 font-caps text-[10px] font-semibold"
                     style={{
                       backgroundColor: 'var(--bg-surface)',
                       borderColor: 'var(--border-strong)',
@@ -216,7 +216,7 @@ export function RecipeDetailDrawer({
                     <button
                       type="button"
                       onClick={() => void toggleRecipeCurated(recipe.id, !recipe.is_curated)}
-                      className="inline-flex items-center gap-1.5 rounded-xl border px-3 py-2.5 text-xs font-semibold"
+                      className="inline-flex items-center gap-1.5 rounded-sm border px-3 py-2.5 font-caps text-[10px] font-semibold"
                       style={{
                         backgroundColor: recipe.is_curated
                           ? 'var(--accent-soft)'
@@ -238,7 +238,7 @@ export function RecipeDetailDrawer({
                   <button
                     type="button"
                     onClick={() => void toggleRecipePublic(recipe.id, !recipe.is_public)}
-                    className="inline-flex items-center gap-1.5 rounded-xl border px-3 py-2.5 text-xs font-semibold"
+                    className="inline-flex items-center gap-1.5 rounded-sm border px-3 py-2.5 font-caps text-[10px] font-semibold"
                     style={{
                       backgroundColor: recipe.is_public
                         ? 'var(--status-ready-bg)'
@@ -269,7 +269,7 @@ export function RecipeDetailDrawer({
                     type="button"
                     onClick={() => setConfirmDelete(true)}
                     aria-label="Delete recipe"
-                    className="flex h-10 w-10 items-center justify-center rounded-xl border"
+                    className="flex h-9 w-9 items-center justify-center rounded-sm border"
                     style={{
                       backgroundColor: 'var(--bg-surface)',
                       borderColor: 'var(--border-subtle)',
@@ -286,10 +286,10 @@ export function RecipeDetailDrawer({
       }
     >
       <div className="space-y-6">
-        {/* Status & Style Tags Row */}
-        <div className="flex flex-wrap items-center gap-2">
+        {/* Readiness Stamp & Character Notes */}
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <span
-            className="inline-flex items-center rounded-full border px-3 py-1 text-xs font-semibold"
+            className="ink-stamp inline-flex items-center border px-2.5 py-0.5 font-semibold"
             style={{
               backgroundColor:
                 evaluation.readiness === 'ready'
@@ -312,39 +312,23 @@ export function RecipeDetailDrawer({
             }}
           >
             {evaluation.readiness === 'ready'
-              ? 'Ready to Make'
+              ? 'Ready to Pour'
               : evaluation.readiness === 'missing_1'
-                ? `Missing: ${evaluation.missingRequired[0]?.requiredLabel}`
-                : `Missing ${evaluation.missingCount} Ingredients`}
+                ? `Needs ${evaluation.missingRequired[0]?.requiredLabel}`
+                : `Missing ${evaluation.missingCount} Items`}
           </span>
 
-          {recipe.style_tags.map((tag) => (
-            <span
-              key={tag}
-              className="rounded-full px-2.5 py-1 text-xs font-medium"
-              style={{
-                backgroundColor: 'var(--bg-surface)',
-                color: 'var(--text-secondary)',
-              }}
-            >
-              {tag}
-            </span>
-          ))}
+          <span className="font-caps text-[10px]" style={{ color: 'var(--text-muted)' }}>
+            {recipe.style_tags.join(' · ')}
+          </span>
         </div>
 
-        {/* Unit Toggle + Serving Scaler + Batch Dilution */}
-        <section
-          className="rounded-2xl border p-3.5 space-y-3"
-          style={{
-            backgroundColor: 'var(--bg-inset)',
-            borderColor: 'var(--border-subtle)',
-          }}
-        >
+        {/* Measure, Serving Scale & Dilution Strip */}
+        <section className="surface-inset p-3.5 space-y-2.5">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            {/* Scale Presets */}
             <div className="flex items-center gap-1.5">
-              <span className="text-[11px] font-semibold uppercase tracking-wider mr-1" style={{ color: 'var(--text-muted)' }}>
-                Scale
+              <span className="font-caps text-[10px] mr-1" style={{ color: 'var(--text-muted)' }}>
+                Yield
               </span>
               {SCALE_PRESETS.map((mult) => {
                 const active = scale === mult && !customScale;
@@ -356,14 +340,14 @@ export function RecipeDetailDrawer({
                       setScale(mult);
                       setCustomScale('');
                     }}
-                    className="font-measure rounded-lg border px-2.5 py-1 text-xs font-semibold transition-colors"
+                    className="font-measure rounded-sm border px-2.5 py-0.5 text-sm font-semibold transition-colors"
                     style={{
                       backgroundColor: active ? 'var(--accent-soft)' : 'var(--bg-elevated)',
                       borderColor: active ? 'var(--border-strong)' : 'var(--border-subtle)',
                       color: active ? 'var(--accent-bright)' : 'var(--text-secondary)',
                     }}
                   >
-                    {mult}x
+                    {mult}×
                   </button>
                 );
               })}
@@ -379,9 +363,9 @@ export function RecipeDetailDrawer({
                   const n = Number(raw);
                   if (Number.isFinite(n) && n > 0) setScale(n);
                 }}
-                placeholder="Custom"
+                placeholder="×"
                 aria-label="Custom serving multiplier"
-                className="font-measure w-16 rounded-lg border px-2 py-1 text-xs outline-none"
+                className="font-measure w-14 rounded-sm border px-2 py-0.5 text-sm outline-none"
                 style={{
                   backgroundColor: 'var(--bg-elevated)',
                   borderColor: customScale ? 'var(--accent)' : 'var(--border-subtle)',
@@ -390,9 +374,8 @@ export function RecipeDetailDrawer({
               />
             </div>
 
-            {/* Unit Switcher */}
             <div
-              className="inline-flex rounded-lg border p-0.5"
+              className="inline-flex rounded-sm border p-0.5"
               style={{
                 backgroundColor: 'var(--bg-elevated)',
                 borderColor: 'var(--border-subtle)',
@@ -403,7 +386,7 @@ export function RecipeDetailDrawer({
                   key={u}
                   type="button"
                   onClick={() => setUnit(u)}
-                  className="font-measure rounded-md px-2.5 py-1 text-xs font-semibold uppercase transition-colors"
+                  className="font-caps rounded-sm px-2.5 py-0.5 text-[10px] font-semibold transition-colors"
                   style={{
                     backgroundColor: unit === u ? 'var(--accent-soft)' : 'transparent',
                     color: unit === u ? 'var(--accent-bright)' : 'var(--text-muted)',
@@ -415,10 +398,13 @@ export function RecipeDetailDrawer({
             </div>
           </div>
 
-          <label className="flex cursor-pointer items-center justify-between gap-2 border-t pt-2.5 text-xs" style={{ borderColor: 'var(--border-subtle)' }}>
-            <span className="flex items-center gap-1.5 font-medium" style={{ color: 'var(--text-secondary)' }}>
+          <label
+            className="flex cursor-pointer items-center justify-between gap-2 border-t pt-2.5 text-sm italic"
+            style={{ borderColor: 'var(--border-hairline)', color: 'var(--text-secondary)' }}
+          >
+            <span className="flex items-center gap-1.5">
               <Droplets className="h-3.5 w-3.5" style={{ color: 'var(--accent)' }} />
-              Include batch dilution water (22% for pre-batched stirred drinks)
+              Include pre-batch dilution water (22% for stirred drinks)
             </span>
             <input
               type="checkbox"
@@ -429,22 +415,15 @@ export function RecipeDetailDrawer({
           </label>
         </section>
 
-        {/* Ingredients List with Match Transparency & Multi-Bottle Picker */}
-        <section className="space-y-2.5">
-          <h2
-            className="text-xs font-semibold uppercase tracking-[0.18em]"
-            style={{ color: 'var(--text-muted)' }}
-          >
-            Ingredients & Bar Match
-          </h2>
+        {/* Printed Specification Ledger with Dotted Leader Lines */}
+        <section className="space-y-3">
+          <div className="menu-rule text-xs">
+            <span className="font-caps text-[10px]" style={{ color: 'var(--accent)' }}>
+              Specification &amp; Pour
+            </span>
+          </div>
 
-          <div
-            className="divide-y rounded-2xl border px-4"
-            style={{
-              backgroundColor: 'var(--bg-surface)',
-              borderColor: 'var(--border-subtle)',
-            }}
-          >
+          <div className="space-y-3.5">
             {evaluation.ingredientMatches.map((m) => {
               const ing = m.ingredient;
               const measure = convertAndFormatMeasure(ing.amount, ing.unit, scale, unit);
@@ -460,63 +439,108 @@ export function RecipeDetailDrawer({
                 .filter(Boolean);
 
               return (
-                <div key={ing.id} className="py-3 space-y-1.5">
-                  <div className="flex items-start justify-between gap-3">
-                    <div className="min-w-0 flex-1">
-                      <div className="flex flex-wrap items-baseline gap-2">
-                        {measure && (
-                          <span
-                            className="font-measure text-sm font-semibold"
-                            style={{ color: 'var(--accent-bright)' }}
-                          >
-                            {measure}
-                          </span>
-                        )}
+                <div key={ing.id} className="space-y-1">
+                  {/* Dotted Leader Specification Row */}
+                  <div className="flex items-baseline gap-1">
+                    <span
+                      className="text-[17px] font-medium"
+                      style={{
+                        color: m.satisfied
+                          ? 'var(--text-primary)'
+                          : ing.is_optional_garnish
+                            ? 'var(--text-muted)'
+                            : 'var(--status-amber-text)',
+                      }}
+                    >
+                      {m.requiredLabel}
+                      {ing.is_exact_required && (
                         <span
-                          className="text-sm font-semibold"
-                          style={{
-                            color: m.satisfied
-                              ? 'var(--text-primary)'
-                              : ing.is_optional_garnish
-                                ? 'var(--text-muted)'
-                                : 'var(--status-amber-text)',
-                          }}
+                          className="ml-1.5 font-caps text-[9px] align-middle"
+                          style={{ color: 'var(--accent)' }}
                         >
-                          {m.requiredLabel}
+                          [Exact]
                         </span>
-                        {ing.is_exact_required && (
-                          <span
-                            className="rounded px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider"
-                            style={{
-                              backgroundColor: 'var(--accent-soft)',
-                              color: 'var(--accent-bright)',
-                            }}
-                          >
-                            Exact Bottle
-                          </span>
-                        )}
-                        {ing.is_optional_garnish && (
-                          <span
-                            className="rounded px-1.5 py-0.5 text-[10px] font-medium"
-                            style={{
-                              backgroundColor: 'var(--bg-inset)',
-                              color: 'var(--text-muted)',
-                            }}
-                          >
-                            Optional / Garnish
-                          </span>
-                        )}
-                      </div>
+                      )}
+                      {ing.is_optional_garnish && (
+                        <span
+                          className="ml-1.5 text-xs italic"
+                          style={{ color: 'var(--text-muted)' }}
+                        >
+                          (optional)
+                        </span>
+                      )}
+                    </span>
 
-                      {/* Substitutes hint */}
+                    <span className="menu-leader" aria-hidden="true" />
+
+                    <span
+                      className="font-measure shrink-0 text-[16px] font-semibold"
+                      style={{ color: 'var(--accent-bright)' }}
+                    >
+                      {measure || 'to taste'}
+                    </span>
+                  </div>
+
+                  {/* Margin Notes: Matched Bottle or Missing Action */}
+                  <div className="flex flex-wrap items-center justify-between gap-2 pl-3">
+                    <div className="min-w-0 flex-1 space-y-0.5">
+                      {activeBottle ? (
+                        <div
+                          className="text-[13px] italic"
+                          style={{ color: 'var(--status-ready-text)' }}
+                        >
+                          ↳ poured from{' '}
+                          <span className="font-semibold not-italic">
+                            {activeBottle.item.name}
+                          </span>
+                          {activeBottle.viaTagName &&
+                            activeBottle.viaTagName !== m.requiredLabel && (
+                              <span className="opacity-85"> ({activeBottle.viaTagName})</span>
+                            )}
+                          {activeBottle.isSubstitute && <span> · substitute</span>}
+                        </div>
+                      ) : !ing.is_optional_garnish ? (
+                        <div
+                          className="text-[13px] italic"
+                          style={{ color: 'var(--status-amber-text)' }}
+                        >
+                          ↳ not currently in your cellar
+                        </div>
+                      ) : null}
+
                       {subNames.length > 0 && (
-                        <p className="mt-0.5 text-[11px]" style={{ color: 'var(--text-muted)' }}>
-                          Accepts: {subNames.join(' · ')}
-                        </p>
+                        <div className="text-xs italic" style={{ color: 'var(--text-muted)' }}>
+                          or substitute {subNames.join(' / ')}
+                        </div>
                       )}
                     </div>
 
-                    {/* Missing indicator / + Shopping List */}
+                    {activeBottle && m.matchedBottles.length > 1 && (
+                      <select
+                        aria-label={`Choose bottle for ${m.requiredLabel}`}
+                        value={activeBottle.item.id}
+                        onChange={(e) =>
+                          setSelectedBottleByIngId((prev) => ({
+                            ...prev,
+                            [ing.id]: e.target.value,
+                          }))
+                        }
+                        className="rounded-sm border px-2 py-0.5 text-xs italic outline-none"
+                        style={{
+                          backgroundColor: 'var(--bg-surface)',
+                          borderColor: 'var(--status-ready-border)',
+                          color: 'var(--text-primary)',
+                        }}
+                      >
+                        {m.matchedBottles.map((opt) => (
+                          <option key={opt.item.id} value={opt.item.id}>
+                            Pour: {opt.item.name}
+                            {opt.viaTagName ? ` (${opt.viaTagName})` : ''}
+                          </option>
+                        ))}
+                      </select>
+                    )}
+
                     {!m.satisfied && !ing.is_optional_garnish && (
                       <button
                         type="button"
@@ -527,7 +551,7 @@ export function RecipeDetailDrawer({
                             custom_label: m.requiredLabel,
                           })
                         }
-                        className="inline-flex shrink-0 items-center gap-1 rounded-full border px-2.5 py-1 text-[11px] font-semibold"
+                        className="ink-stamp inline-flex shrink-0 items-center gap-1 border px-2 py-0.5 font-semibold"
                         style={{
                           backgroundColor: alreadyOnList
                             ? 'var(--status-ready-bg)'
@@ -543,7 +567,7 @@ export function RecipeDetailDrawer({
                         {alreadyOnList ? (
                           <>
                             <Check className="h-3 w-3" />
-                            On List
+                            Listed
                           </>
                         ) : (
                           <>
@@ -554,151 +578,91 @@ export function RecipeDetailDrawer({
                       </button>
                     )}
                   </div>
-
-                  {/* Match Transparency Badge & Multi-Bottle Picker */}
-                  {activeBottle && (
-                    <div
-                      className="flex flex-wrap items-center justify-between gap-2 rounded-xl border px-3 py-1.5 text-xs"
-                      style={{
-                        backgroundColor: 'var(--status-ready-bg)',
-                        borderColor: 'var(--status-ready-border)',
-                        color: 'var(--status-ready-text)',
-                      }}
-                    >
-                      <div className="flex items-center gap-1.5 min-w-0">
-                        <Wine className="h-3.5 w-3.5 shrink-0" />
-                        <span className="truncate">
-                          Matched via{' '}
-                          <strong className="font-semibold">{activeBottle.item.name}</strong>
-                          {activeBottle.viaTagName &&
-                            activeBottle.viaTagName !== m.requiredLabel && (
-                              <span className="opacity-85"> ({activeBottle.viaTagName})</span>
-                            )}
-                          {activeBottle.isSubstitute && (
-                            <span className="opacity-90"> · Substitute</span>
-                          )}
-                        </span>
-                      </div>
-
-                      {m.matchedBottles.length > 1 && (
-                        <select
-                          aria-label={`Choose bottle for ${m.requiredLabel}`}
-                          value={activeBottle.item.id}
-                          onChange={(e) =>
-                            setSelectedBottleByIngId((prev) => ({
-                              ...prev,
-                              [ing.id]: e.target.value,
-                            }))
-                          }
-                          className="rounded-lg border px-2 py-0.5 text-[11px] font-semibold outline-none"
-                          style={{
-                            backgroundColor: 'var(--bg-elevated)',
-                            borderColor: 'var(--status-ready-border)',
-                            color: 'var(--text-primary)',
-                          }}
-                        >
-                          {m.matchedBottles.map((opt) => (
-                            <option key={opt.item.id} value={opt.item.id}>
-                              Pour: {opt.item.name}
-                              {opt.viaTagName ? ` (${opt.viaTagName})` : ''}
-                            </option>
-                          ))}
-                        </select>
-                      )}
-                    </div>
-                  )}
                 </div>
               );
             })}
 
-            {/* Optional Batch Dilution Water Row */}
             {dilutionInfo && dilutionInfo.waterOz > 0 && (
-              <div className="py-3 flex items-center justify-between gap-3">
-                <div className="flex items-center gap-2">
-                  <span
-                    className="font-measure text-sm font-semibold"
-                    style={{ color: 'var(--accent-bright)' }}
-                  >
-                    {dilutionInfo.waterAmountFormatted}
-                  </span>
-                  <span className="text-sm font-medium" style={{ color: 'var(--text-primary)' }}>
-                    Filtered Cold Water (Batch Dilution · 22%)
-                  </span>
-                </div>
-                <Droplets className="h-4 w-4 shrink-0" style={{ color: 'var(--accent)' }} />
+              <div className="flex items-baseline gap-1 pt-1">
+                <span className="text-[16px] italic" style={{ color: 'var(--text-secondary)' }}>
+                  Filtered Cold Water (Batch Dilution · 22%)
+                </span>
+                <span className="menu-leader" aria-hidden="true" />
+                <span
+                  className="font-measure shrink-0 text-[16px] font-semibold"
+                  style={{ color: 'var(--accent-bright)' }}
+                >
+                  {dilutionInfo.waterAmountFormatted}
+                </span>
               </div>
             )}
           </div>
         </section>
 
-        {/* Glassware, Ice & Technique */}
-        <section className="grid grid-cols-2 gap-3">
-          <div className="surface-inset rounded-xl p-3">
-            <div className="text-[10px] font-semibold uppercase tracking-widest" style={{ color: 'var(--text-muted)' }}>
-              Glassware
+        {/* Glassware & Ice Service Colophon */}
+        <section
+          className="grid grid-cols-2 divide-x border-y py-3 text-center"
+          style={{ borderColor: 'var(--border-subtle)' }}
+        >
+          <div className="px-3">
+            <div className="font-caps text-[9px]" style={{ color: 'var(--text-muted)' }}>
+              Vessel
             </div>
-            <div className="mt-1 text-sm font-semibold" style={{ color: 'var(--text-primary)' }}>
+            <div className="font-display mt-0.5 text-xl italic" style={{ color: 'var(--text-primary)' }}>
               {recipe.glassware || 'Bartender’s choice'}
             </div>
           </div>
-          <div className="surface-inset rounded-xl p-3">
-            <div className="text-[10px] font-semibold uppercase tracking-widest" style={{ color: 'var(--text-muted)' }}>
+          <div className="px-3">
+            <div className="font-caps text-[9px]" style={{ color: 'var(--text-muted)' }}>
               Ice
             </div>
-            <div className="mt-1 text-sm font-semibold" style={{ color: 'var(--text-primary)' }}>
+            <div className="font-display mt-0.5 text-xl italic" style={{ color: 'var(--text-primary)' }}>
               {recipe.ice || 'Standard'}
             </div>
           </div>
         </section>
 
-        <section className="space-y-1.5">
-          <h2
-            className="text-xs font-semibold uppercase tracking-[0.18em]"
-            style={{ color: 'var(--text-muted)' }}
-          >
-            Method & Steps
-          </h2>
+        {/* Method */}
+        <section className="space-y-2">
+          <div className="menu-rule text-xs">
+            <span className="font-caps text-[10px]" style={{ color: 'var(--accent)' }}>
+              Preparation
+            </span>
+          </div>
           <p
-            className="whitespace-pre-line text-sm leading-relaxed"
+            className="whitespace-pre-line text-[16px] leading-relaxed"
             style={{ color: 'var(--text-primary)' }}
           >
             {recipe.instructions || 'Combine ingredients, chill appropriately, and serve.'}
           </p>
         </section>
 
+        {/* Sommelier / Creator Margin Note */}
         {recipe.creator_note && (
-          <section
-            className="rounded-2xl border p-4"
+          <blockquote
+            className="border-l-2 py-2 pl-4 italic leading-relaxed"
             style={{
+              borderColor: 'var(--accent)',
               backgroundColor: 'var(--accent-soft)',
-              borderColor: 'var(--border-strong)',
+              color: 'var(--text-primary)',
             }}
           >
-            <div className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider" style={{ color: 'var(--accent-bright)' }}>
-              <Sparkles className="h-3.5 w-3.5" />
-              Creator’s Note
+            <div className="font-caps mb-1 text-[9px] not-italic" style={{ color: 'var(--accent-bright)' }}>
+              ✦ Bartender’s Note
             </div>
-            <p className="mt-1.5 text-sm leading-relaxed" style={{ color: 'var(--text-primary)' }}>
-              {recipe.creator_note}
-            </p>
-          </section>
+            “{recipe.creator_note}”
+          </blockquote>
         )}
 
-        {/* Private Tasting Notes & Rating (Always Private Per User) */}
-        <section
-          className="rounded-2xl border p-4 space-y-3"
-          style={{
-            backgroundColor: 'var(--bg-inset)',
-            borderColor: 'var(--border-subtle)',
-          }}
-        >
+        {/* Private Tasting Journal */}
+        <section className="surface-inset p-4 space-y-3">
           <div className="flex items-center justify-between gap-2">
             <div>
-              <h2 className="text-xs font-semibold uppercase tracking-[0.18em]" style={{ color: 'var(--text-secondary)' }}>
-                My Private Tasting Notes
+              <h2 className="font-caps text-[10px]" style={{ color: 'var(--text-secondary)' }}>
+                Private Tasting Journal
               </h2>
-              <p className="text-[11px]" style={{ color: 'var(--text-muted)' }}>
-                Visible only to you — never shared with Community
+              <p className="text-xs italic" style={{ color: 'var(--text-muted)' }}>
+                For your eyes only — never published to Society
               </p>
             </div>
 
@@ -728,8 +692,8 @@ export function RecipeDetailDrawer({
             rows={3}
             value={privateNotesDraft}
             onChange={(e) => setPrivateNotesDraft(e.target.value)}
-            placeholder="Record preferred bottle combos, balance tweaks, or who loved this drink..."
-            className="w-full rounded-xl border px-3 py-2 text-sm outline-none"
+            placeholder="Inscribe preferred bottle pairings, balance adjustments, or tasting impressions…"
+            className="w-full rounded-sm border px-3 py-2 text-[15px] italic outline-none"
             style={{
               backgroundColor: 'var(--bg-elevated)',
               borderColor: 'var(--border-subtle)',
@@ -742,14 +706,14 @@ export function RecipeDetailDrawer({
               type="button"
               disabled={savingNotes || privateNotesDraft === (meta?.private_notes ?? '')}
               onClick={() => void handleSaveNotes()}
-              className="rounded-xl border px-3.5 py-1.5 text-xs font-semibold transition-opacity disabled:opacity-40"
+              className="rounded-sm border px-3.5 py-1.5 font-caps text-[10px] font-semibold transition-opacity disabled:opacity-40"
               style={{
                 backgroundColor: 'var(--bg-surface)',
                 borderColor: 'var(--border-strong)',
                 color: 'var(--accent-bright)',
               }}
             >
-              {savingNotes ? 'Saving…' : 'Save Private Notes'}
+              {savingNotes ? 'Inscribing…' : 'Save Note'}
             </button>
           </div>
         </section>
