@@ -1,6 +1,7 @@
 import { Layers, Star } from 'lucide-react';
 import type { RecipeEvaluation } from '../../types/domain';
 import { useAppState } from '../../context/AppStateContext';
+import { VesselIcon } from '../ui/VesselIcon';
 
 interface RecipeCardProps {
   evaluation: RecipeEvaluation;
@@ -103,12 +104,19 @@ export function RecipeCard({
         </div>
 
         {/* Crisp Upright Printed Cocktail Title */}
-        <h2
-          className="font-display mt-3 text-[1.35rem] font-bold leading-snug tracking-tight"
-          style={{ color: 'var(--text-primary)' }}
-        >
-          {recipe.name}
-        </h2>
+        <div className="mt-3 flex items-center gap-2.5">
+          <VesselIcon
+            glassware={recipe.glassware}
+            className="h-8 w-6 shrink-0"
+            style={{ color: 'var(--accent)' }}
+          />
+          <h2
+            className="font-display text-[1.35rem] font-bold leading-snug tracking-tight"
+            style={{ color: 'var(--text-primary)' }}
+          >
+            {recipe.name}
+          </h2>
+        </div>
 
         {/* Alternate Spec Subtitle */}
         {recipe.variant_label && (
