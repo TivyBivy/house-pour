@@ -878,6 +878,8 @@ const EXPANDED_SPECS: CuratedRecipeSpec[] = [
   {
     num: 55,
     name: 'Jeffrey Morgenthaler’s Tequila & Sherry Egg Nog',
+    variant_group: 'eggnog',
+    variant_label: 'Morgenthaler (Tequila & Sherry)',
     style_tags: ['Dessert', 'Batched', 'Boozy'],
     glassware: 'Chilled Coupe / Punch Cup',
     ice: 'None (Up)',
@@ -2224,6 +2226,310 @@ const EXPANDED_SPECS: CuratedRecipeSpec[] = [
       { amount: 0.75, unit: 'oz', tag_id: TAG_IDS.LIME_JUICE },
       { amount: 0.5, unit: 'oz', tag_id: TAG_IDS.FALERNUM },
       { amount: null, unit: 'garnish', tag_id: TAG_IDS.MINT, optional: true },
+      { amount: null, unit: 'garnish', tag_id: TAG_IDS.NUTMEG, optional: true },
+    ],
+  },
+
+  // =========================================================================
+  // EGGNOGS (WONDRICH & MORGENTHALER)
+  // =========================================================================
+  {
+    num: 128,
+    name: 'Baltimore Eggnog (Wondrich Batch)',
+    variant_group: 'eggnog',
+    variant_label: 'Baltimore (Wondrich Batch · 12–15)',
+    style_tags: ['Dessert', 'Batched', 'Boozy'],
+    glassware: 'Punch Cup / Chilled Coupe',
+    ice: 'None (Chilled)',
+    instructions:
+      'Separate 12 eggs (save whites if you prefer a lighter folded finish, or use yolks alone for classic velvet richness). Beat yolks with rich simple syrup (or ½ cup superfine sugar) and ½ tsp grated nutmeg until pale and thick. Slowly beat in Cognac, Jamaican rum, and Madeira—letting the spirits cook and mellow the eggs. Stir in whole milk and heavy cream (optionally fold in stiffly beaten egg whites just before serving). Chill at least 4 hours (or age in the fridge for days), ladle into chilled punch cups, and grate fresh nutmeg over each serving. Serves 12–15.',
+    creator_note:
+      'David Wondrich’s Imbibe! revival of Jerry Thomas’s 1862 Maryland punch-bowl masterpiece—the nutty, oxidized Madeira beside VSOP Cognac and Jamaican rum makes it regal and complex.',
+    ingredients: [
+      { amount: 8.0, unit: 'oz', tag_id: TAG_IDS.COGNAC, subs: [TAG_IDS.BRANDY] },
+      { amount: 4.0, unit: 'oz', tag_id: TAG_IDS.JAMAICAN_RUM, subs: [TAG_IDS.AGED_RUM, TAG_IDS.DARK_RUM] },
+      { amount: 4.0, unit: 'oz', tag_id: TAG_IDS.MADEIRA },
+      { amount: 12, unit: 'whole', tag_id: TAG_IDS.WHOLE_EGG },
+      { amount: 4.0, unit: 'oz', tag_id: TAG_IDS.RICH_SIMPLE_SYRUP, subs: [TAG_IDS.SIMPLE_SYRUP, TAG_IDS.DEMERARA_SYRUP] },
+      { amount: 32.0, unit: 'oz', tag_id: TAG_IDS.WHOLE_MILK },
+      { amount: 16.0, unit: 'oz', tag_id: TAG_IDS.HEAVY_CREAM },
+      { amount: null, unit: 'garnish', tag_id: TAG_IDS.NUTMEG, optional: true },
+    ],
+  },
+  {
+    num: 129,
+    name: 'Baltimore Eggnog (Single Serve)',
+    variant_group: 'eggnog',
+    variant_label: 'Baltimore (Single Serve)',
+    style_tags: ['Dessert', 'Boozy'],
+    glassware: 'Punch Cup / Chilled Coupe',
+    ice: 'None (Up)',
+    instructions:
+      'Combine Cognac, Jamaican rum, Madeira, whole egg (or yolk only for extra richness), rich simple syrup, whole milk, and heavy cream in a shaker tin. Dry shake vigorously without ice for 15 seconds until frothy and emulsified, then add ice and shake hard for 12–15 seconds. Double-strain into a chilled punch cup or coupe and finish with freshly grated nutmeg.',
+    creator_note:
+      'A faithful single-cocktail scaling of David Wondrich’s Baltimore Eggnog—lets you enjoy the Cognac, Jamaican rum, and Madeira triad on demand without committing to a punch bowl.',
+    ingredients: [
+      { amount: 1.0, unit: 'oz', tag_id: TAG_IDS.COGNAC, subs: [TAG_IDS.BRANDY] },
+      { amount: 0.5, unit: 'oz', tag_id: TAG_IDS.JAMAICAN_RUM, subs: [TAG_IDS.AGED_RUM, TAG_IDS.DARK_RUM] },
+      { amount: 0.5, unit: 'oz', tag_id: TAG_IDS.MADEIRA },
+      { amount: 1, unit: 'whole', tag_id: TAG_IDS.WHOLE_EGG },
+      { amount: 0.5, unit: 'oz', tag_id: TAG_IDS.RICH_SIMPLE_SYRUP, subs: [TAG_IDS.SIMPLE_SYRUP, TAG_IDS.DEMERARA_SYRUP] },
+      { amount: 1.5, unit: 'oz', tag_id: TAG_IDS.WHOLE_MILK },
+      { amount: 0.75, unit: 'oz', tag_id: TAG_IDS.HEAVY_CREAM },
+      { amount: null, unit: 'garnish', tag_id: TAG_IDS.NUTMEG, optional: true },
+    ],
+  },
+  {
+    num: 130,
+    name: 'Jeffrey Morgenthaler’s Original Egg Nog',
+    variant_group: 'eggnog',
+    variant_label: 'Morgenthaler (Brandy & Spiced Rum)',
+    style_tags: ['Dessert', 'Batched', 'Boozy'],
+    glassware: 'Chilled Coupe / Punch Cup',
+    ice: 'None (Up)',
+    instructions:
+      'For Morgenthaler’s signature blender method (or a hard dry-shake + wet-shake for a single glass), beat the whole egg until smooth, slowly add rich simple syrup (or 1.5 oz by volume superfine sugar per egg), then blend in brandy, spiced rum, whole milk, and heavy cream until silky. Chill thoroughly, pour into a chilled coupe or punch cup, and top with freshly grated nutmeg. Easily scales 2x–12x in a blender.',
+    creator_note:
+      'Jeffrey Morgenthaler’s iconic 2009 base Egg Nog—no separating eggs, no cooking custard, just a velvety blender emulsion of brandy, spiced rum, whole egg, milk, and cream.',
+    is_favorite_default: true,
+    ingredients: [
+      { amount: 1.0, unit: 'oz', tag_id: TAG_IDS.BRANDY, subs: [TAG_IDS.COGNAC, TAG_IDS.BOURBON] },
+      { amount: 1.0, unit: 'oz', tag_id: TAG_IDS.SPICED_RUM, subs: [TAG_IDS.AGED_RUM, TAG_IDS.DARK_RUM] },
+      { amount: 1, unit: 'whole', tag_id: TAG_IDS.WHOLE_EGG },
+      { amount: 0.75, unit: 'oz', tag_id: TAG_IDS.RICH_SIMPLE_SYRUP, subs: [TAG_IDS.SIMPLE_SYRUP, TAG_IDS.DEMERARA_SYRUP] },
+      { amount: 3.0, unit: 'oz', tag_id: TAG_IDS.WHOLE_MILK },
+      { amount: 2.0, unit: 'oz', tag_id: TAG_IDS.HEAVY_CREAM },
+      { amount: null, unit: 'garnish', tag_id: TAG_IDS.NUTMEG, optional: true },
+    ],
+  },
+
+  // =========================================================================
+  // HOT COCKTAILS
+  // =========================================================================
+  {
+    num: 131,
+    name: 'Hot Buttered Rum',
+    style_tags: ['Hot', 'Dessert', 'Boozy'],
+    glassware: 'Pre-Warmed Mug',
+    ice: 'None (Hot)',
+    instructions:
+      'Pre-warm a heatproof mug with boiling water, then discard. Add softened unsalted butter, demerara syrup, allspice dram, and dark rum to the mug. Top with freshly boiled hot water and stir briskly until the butter melts into a rich, aromatic emulsion. Garnish with freshly grated nutmeg and an optional cinnamon stick.',
+    creator_note:
+      'Colonial New England’s fireside winter warmer—using allspice dram and demerara syrup delivers spiced batter depth in seconds.',
+    ingredients: [
+      { amount: 2.0, unit: 'oz', tag_id: TAG_IDS.DARK_RUM, subs: [TAG_IDS.AGED_RUM, TAG_IDS.DEMERARA_RUM] },
+      { amount: 0.5, unit: 'oz', tag_id: TAG_IDS.UNSALTED_BUTTER },
+      { amount: 0.5, unit: 'oz', tag_id: TAG_IDS.DEMERARA_SYRUP, subs: [TAG_IDS.RICH_SIMPLE_SYRUP, TAG_IDS.MAPLE_SYRUP] },
+      { amount: 0.25, unit: 'oz', tag_id: TAG_IDS.ALLSPICE_DRAM },
+      { amount: 4.0, unit: 'oz', tag_id: TAG_IDS.HOT_WATER },
+      { amount: null, unit: 'garnish', tag_id: TAG_IDS.NUTMEG, optional: true },
+      { amount: null, unit: 'garnish', tag_id: TAG_IDS.CINNAMON_STICK, optional: true },
+    ],
+  },
+  {
+    num: 132,
+    name: 'Tom and Jerry',
+    style_tags: ['Hot', 'Dessert', 'Boozy'],
+    glassware: 'Pre-Warmed Mug',
+    ice: 'None (Hot)',
+    instructions:
+      'Separate the egg: whip the white to stiff peaks and beat the yolk with rich simple syrup and optional allspice dram until pale, then gently fold the white into the yolk to form a pillowy batter. Spoon the batter into a pre-warmed mug, add Cognac and Jamaican rum, and slowly stir in steaming-hot whole milk (or hot water) so the foam rises to a cloud-like cap. Grate fresh nutmeg on top.',
+    creator_note:
+      'Jerry Thomas’s signature winter showstopper from 1862—think of it as hot, spiced, soufflé-topped eggnog.',
+    ingredients: [
+      { amount: 1.0, unit: 'oz', tag_id: TAG_IDS.COGNAC, subs: [TAG_IDS.BRANDY] },
+      { amount: 1.0, unit: 'oz', tag_id: TAG_IDS.JAMAICAN_RUM, subs: [TAG_IDS.DARK_RUM, TAG_IDS.AGED_RUM] },
+      { amount: 1, unit: 'whole', tag_id: TAG_IDS.WHOLE_EGG },
+      { amount: 0.75, unit: 'oz', tag_id: TAG_IDS.RICH_SIMPLE_SYRUP, subs: [TAG_IDS.DEMERARA_SYRUP, TAG_IDS.SIMPLE_SYRUP] },
+      { amount: 0.25, unit: 'oz', tag_id: TAG_IDS.ALLSPICE_DRAM, optional: true },
+      { amount: 4.0, unit: 'oz', tag_id: TAG_IDS.WHOLE_MILK, subs: [TAG_IDS.HOT_WATER] },
+      { amount: null, unit: 'garnish', tag_id: TAG_IDS.NUTMEG, optional: true },
+    ],
+  },
+  {
+    num: 133,
+    name: 'Blue Blazer',
+    style_tags: ['Hot', 'Boozy'],
+    glassware: 'Pre-Warmed Mug',
+    ice: 'None (Hot)',
+    instructions:
+      'Pre-warm two metal tankards or heatproof mugs with boiling water, then empty them. Add cask-strength or blended Scotch and demerara syrup to one mug, and boiling water to the other. Safely ignite the Scotch (or skip flaming and simply combine hot), then pour the liquid back and forth in a steady stream 3–4 times to aerate and caramelize the edges. Extinguish by covering briefly, pour into a warm mug, and express a lemon twist.',
+    creator_note:
+      'Jerry Thomas’s legendary 1850s San Francisco flaming-Scotch spectacle, celebrated in David Wondrich’s Imbibe!—velvety, smoky, and dramatic.',
+    ingredients: [
+      { amount: 2.0, unit: 'oz', tag_id: TAG_IDS.BLENDED_SCOTCH, subs: [TAG_IDS.PEATED_SCOTCH, TAG_IDS.SCOTCH] },
+      { amount: 2.0, unit: 'oz', tag_id: TAG_IDS.HOT_WATER },
+      { amount: 0.5, unit: 'oz', tag_id: TAG_IDS.DEMERARA_SYRUP, subs: [TAG_IDS.RICH_SIMPLE_SYRUP, TAG_IDS.SIMPLE_SYRUP] },
+      { amount: null, unit: 'garnish', tag_id: TAG_IDS.LEMON_TWIST, optional: true },
+    ],
+  },
+  {
+    num: 134,
+    name: 'Mulled Wine (Glühwein)',
+    style_tags: ['Hot', 'Light'],
+    glassware: 'Pre-Warmed Mug',
+    ice: 'None (Hot)',
+    instructions:
+      'Gently warm dry red wine, cinnamon syrup, optional allspice dram, and a splash of fresh orange juice in a small saucepan over low heat until steaming—never let it boil, or the alcohol and aromatics will cook off. Remove from heat, stir in Cognac (or orange liqueur), pour into a pre-warmed mug, and garnish with an orange twist and cinnamon stick.',
+    creator_note:
+      'European winter market comfort in a single-serve spec—easily multiplied by 5 for a full bottle of Merlot, Grenache, or Syrah.',
+    ingredients: [
+      { amount: 5.0, unit: 'oz', tag_id: TAG_IDS.DRY_RED_WINE },
+      { amount: 0.75, unit: 'oz', tag_id: TAG_IDS.COGNAC, subs: [TAG_IDS.BRANDY, TAG_IDS.ORANGE_LIQUEUR] },
+      { amount: 0.5, unit: 'oz', tag_id: TAG_IDS.CINNAMON_SYRUP, subs: [TAG_IDS.HONEY_SYRUP, TAG_IDS.DEMERARA_SYRUP] },
+      { amount: 0.25, unit: 'oz', tag_id: TAG_IDS.ALLSPICE_DRAM, optional: true },
+      { amount: 0.5, unit: 'oz', tag_id: TAG_IDS.ORANGE_JUICE, optional: true },
+      { amount: null, unit: 'garnish', tag_id: TAG_IDS.ORANGE_TWIST, optional: true },
+      { amount: null, unit: 'garnish', tag_id: TAG_IDS.CINNAMON_STICK, optional: true },
+    ],
+  },
+  {
+    num: 135,
+    name: 'Hot Spiced Apple Cider',
+    style_tags: ['Hot', 'Refreshing', 'Light'],
+    glassware: 'Pre-Warmed Mug',
+    ice: 'None (Hot)',
+    instructions:
+      'Heat fresh unfiltered apple cider in a small pot (or kettle) until piping hot. Pour Applejack, maple syrup, fresh lemon juice, and aromatic bitters into a pre-warmed mug, top with the hot cider, stir gently, and garnish with a cinnamon stick.',
+    creator_note:
+      'Crisp orchard cider fortified with bonded Applejack (or bourbon)—a touch of fresh lemon juice keeps the sweet cider lively and bright.',
+    ingredients: [
+      { amount: 2.0, unit: 'oz', tag_id: TAG_IDS.APPLEJACK, subs: [TAG_IDS.BOURBON, TAG_IDS.AGED_RUM, TAG_IDS.BRANDY] },
+      { amount: 4.5, unit: 'oz', tag_id: TAG_IDS.APPLE_CIDER },
+      { amount: 0.5, unit: 'oz', tag_id: TAG_IDS.MAPLE_SYRUP, subs: [TAG_IDS.CINNAMON_SYRUP, TAG_IDS.HONEY_SYRUP] },
+      { amount: 0.25, unit: 'oz', tag_id: TAG_IDS.LEMON_JUICE },
+      { amount: 2, unit: 'dashes', tag_id: TAG_IDS.AROMATIC_BITTERS },
+      { amount: null, unit: 'garnish', tag_id: TAG_IDS.CINNAMON_STICK, optional: true },
+    ],
+  },
+  {
+    num: 136,
+    name: 'Hot Gin Punch',
+    style_tags: ['Hot', 'Boozy'],
+    glassware: 'Pre-Warmed Mug',
+    ice: 'None (Hot)',
+    instructions:
+      'Combine Old Tom gin, Madeira, fresh lemon juice, rich simple syrup, and optional pineapple juice in a pre-warmed mug. Top with freshly boiled hot water, stir gently to meld the aromatics, and express a wide swath of lemon peel over the steam.',
+    creator_note:
+      'Charles Dickens’s favorite Victorian winter punch, resurrected by David Wondrich—warm botanicals and nutty Madeira turn gin into an unexpected cold-weather revelation.',
+    ingredients: [
+      { amount: 2.0, unit: 'oz', tag_id: TAG_IDS.OLD_TOM_GIN, subs: [TAG_IDS.LONDON_DRY_GIN, TAG_IDS.GIN] },
+      { amount: 0.75, unit: 'oz', tag_id: TAG_IDS.MADEIRA, subs: [TAG_IDS.OLOROSO_SHERRY, TAG_IDS.AMONTILLADO_SHERRY] },
+      { amount: 0.5, unit: 'oz', tag_id: TAG_IDS.LEMON_JUICE },
+      { amount: 0.5, unit: 'oz', tag_id: TAG_IDS.RICH_SIMPLE_SYRUP, subs: [TAG_IDS.HONEY_SYRUP, TAG_IDS.SIMPLE_SYRUP] },
+      { amount: 0.5, unit: 'oz', tag_id: TAG_IDS.PINEAPPLE_JUICE, optional: true },
+      { amount: 3.0, unit: 'oz', tag_id: TAG_IDS.HOT_WATER },
+      { amount: null, unit: 'garnish', tag_id: TAG_IDS.LEMON_TWIST, optional: true },
+    ],
+  },
+
+  // =========================================================================
+  // FLIPS (WHOLE-EGG COCKTAILS)
+  // =========================================================================
+  {
+    num: 137,
+    name: 'Brandy Flip',
+    style_tags: ['Dessert', 'Boozy'],
+    glassware: 'Chilled Coupe',
+    ice: 'None (Up)',
+    instructions:
+      'Combine Cognac, a whole egg, and demerara syrup in a shaker tin. Dry shake vigorously without ice for 15 seconds to fully emulsify the yolk and white, then add ice and shake hard for 12–15 seconds until deeply chilled and frothy. Double-strain into a chilled coupe and grate fresh nutmeg across the foam.',
+    creator_note:
+      'The archetypal 1870s cold Flip from Jerry Thomas—no cream needed, as the whole egg creates a custard-like richness all on its own.',
+    ingredients: [
+      { amount: 2.0, unit: 'oz', tag_id: TAG_IDS.COGNAC, subs: [TAG_IDS.BRANDY] },
+      { amount: 1, unit: 'whole', tag_id: TAG_IDS.WHOLE_EGG },
+      { amount: 0.5, unit: 'oz', tag_id: TAG_IDS.DEMERARA_SYRUP, subs: [TAG_IDS.RICH_SIMPLE_SYRUP, TAG_IDS.SIMPLE_SYRUP] },
+      { amount: null, unit: 'garnish', tag_id: TAG_IDS.NUTMEG, optional: true },
+    ],
+  },
+  {
+    num: 138,
+    name: 'Coffee Cocktail',
+    style_tags: ['Dessert', 'Boozy'],
+    glassware: 'Chilled Coupe',
+    ice: 'None (Up)',
+    instructions:
+      'Add Port, Cognac, a whole egg, and rich simple syrup to a shaker tin. Dry shake hard for 15 seconds without ice, then shake vigorously with plenty of ice for 15 seconds until velvety. Double-strain into a chilled coupe and finish with freshly grated nutmeg.',
+    creator_note:
+      'Jerry Thomas’s beloved 1880s trickster—contains zero coffee! It earned its name because ruby/tawny Port, Cognac, and whole egg shake into the exact color and texture of rich café au lait.',
+    ingredients: [
+      { amount: 1.5, unit: 'oz', tag_id: TAG_IDS.PORT },
+      { amount: 1.0, unit: 'oz', tag_id: TAG_IDS.COGNAC, subs: [TAG_IDS.BRANDY] },
+      { amount: 1, unit: 'whole', tag_id: TAG_IDS.WHOLE_EGG },
+      { amount: 0.5, unit: 'oz', tag_id: TAG_IDS.RICH_SIMPLE_SYRUP, subs: [TAG_IDS.DEMERARA_SYRUP, TAG_IDS.SIMPLE_SYRUP] },
+      { amount: null, unit: 'garnish', tag_id: TAG_IDS.NUTMEG, optional: true },
+    ],
+  },
+  {
+    num: 139,
+    name: 'Sherry Flip',
+    style_tags: ['Dessert', 'Light'],
+    glassware: 'Chilled Coupe',
+    ice: 'None (Up)',
+    instructions:
+      'Combine Oloroso or Amontillado sherry, a whole egg, and demerara syrup in a shaker. Dry shake vigorously for 15 seconds, then add ice and shake hard for 12–15 seconds. Double-strain into a chilled coupe and dust generously with freshly grated nutmeg.',
+    creator_note:
+      'Low-ABV, toasted-hazelnut decadence—oxidized Oloroso sherry and whole egg taste like liquid crème brûlée.',
+    ingredients: [
+      { amount: 2.5, unit: 'oz', tag_id: TAG_IDS.OLOROSO_SHERRY, subs: [TAG_IDS.AMONTILLADO_SHERRY, TAG_IDS.SHERRY] },
+      { amount: 1, unit: 'whole', tag_id: TAG_IDS.WHOLE_EGG },
+      { amount: 0.5, unit: 'oz', tag_id: TAG_IDS.DEMERARA_SYRUP, subs: [TAG_IDS.RICH_SIMPLE_SYRUP, TAG_IDS.SIMPLE_SYRUP] },
+      { amount: null, unit: 'garnish', tag_id: TAG_IDS.NUTMEG, optional: true },
+    ],
+  },
+  {
+    num: 140,
+    name: 'New York Flip',
+    style_tags: ['Dessert', 'Boozy'],
+    glassware: 'Chilled Coupe',
+    ice: 'None (Up)',
+    instructions:
+      'Combine bourbon (or rye), Port, heavy cream, demerara syrup, and a whole egg in a shaker. Dry shake vigorously for 15 seconds without ice, then add ice and shake hard for 15 seconds until pillowy and ice-cold. Double-strain into a chilled coupe and grate fresh nutmeg over the top.',
+    creator_note:
+      'A lush late-19th-century Manhattan nightcap—richer than a standard flip thanks to a touch of heavy cream and dark berry Port.',
+    ingredients: [
+      { amount: 1.5, unit: 'oz', tag_id: TAG_IDS.BOURBON, subs: [TAG_IDS.RYE_WHISKEY] },
+      { amount: 0.75, unit: 'oz', tag_id: TAG_IDS.PORT },
+      { amount: 0.5, unit: 'oz', tag_id: TAG_IDS.HEAVY_CREAM },
+      { amount: 0.5, unit: 'oz', tag_id: TAG_IDS.DEMERARA_SYRUP, subs: [TAG_IDS.RICH_SIMPLE_SYRUP, TAG_IDS.SIMPLE_SYRUP] },
+      { amount: 1, unit: 'whole', tag_id: TAG_IDS.WHOLE_EGG },
+      { amount: null, unit: 'garnish', tag_id: TAG_IDS.NUTMEG, optional: true },
+    ],
+  },
+  {
+    num: 141,
+    name: 'Rum Flip',
+    style_tags: ['Dessert', 'Boozy'],
+    glassware: 'Chilled Coupe',
+    ice: 'None (Up)',
+    instructions:
+      'Add Demerara or dark rum, a whole egg, demerara syrup, and optional aromatic bitters to a shaker tin. Dry shake hard for 15 seconds, then shake vigorously with ice for 12–15 seconds. Double-strain into a chilled coupe and finish with freshly grated nutmeg.',
+    creator_note:
+      'Deep, burnt-sugar Demerara rum makes one of the most satisfying flips in the canon—pure spiced-custard warmth in a coupe.',
+    ingredients: [
+      { amount: 2.0, unit: 'oz', tag_id: TAG_IDS.DEMERARA_RUM, subs: [TAG_IDS.DARK_RUM, TAG_IDS.JAMAICAN_RUM, TAG_IDS.AGED_RUM] },
+      { amount: 1, unit: 'whole', tag_id: TAG_IDS.WHOLE_EGG },
+      { amount: 0.5, unit: 'oz', tag_id: TAG_IDS.DEMERARA_SYRUP, subs: [TAG_IDS.RICH_SIMPLE_SYRUP, TAG_IDS.SIMPLE_SYRUP] },
+      { amount: 1, unit: 'dash', tag_id: TAG_IDS.AROMATIC_BITTERS, optional: true },
+      { amount: null, unit: 'garnish', tag_id: TAG_IDS.NUTMEG, optional: true },
+    ],
+  },
+  {
+    num: 142,
+    name: 'Amaro Flip',
+    style_tags: ['Dessert', 'Bitter', 'Boozy'],
+    glassware: 'Chilled Coupe',
+    ice: 'None (Up)',
+    instructions:
+      'Combine Averna (or another dark herbal amaro), rye whiskey, a whole egg, and demerara syrup in a shaker. Dry shake vigorously for 15 seconds, then add ice and shake hard for 15 seconds until thick and frothy. Double-strain into a chilled coupe and dust with freshly grated nutmeg.',
+    creator_note:
+      'A modern craft-bar favorite—whole egg softens the bittersweet cola, caramel, and baking-spice botanicals of Sicilian amaro into a silky digestif.',
+    ingredients: [
+      { amount: 2.0, unit: 'oz', tag_id: TAG_IDS.AVERNA, subs: [TAG_IDS.CYNAR, TAG_IDS.AMARO_MONTENEGRO, TAG_IDS.AMARO] },
+      { amount: 0.5, unit: 'oz', tag_id: TAG_IDS.RYE_WHISKEY, subs: [TAG_IDS.BOURBON] },
+      { amount: 1, unit: 'whole', tag_id: TAG_IDS.WHOLE_EGG },
+      { amount: 0.25, unit: 'oz', tag_id: TAG_IDS.DEMERARA_SYRUP, subs: [TAG_IDS.RICH_SIMPLE_SYRUP, TAG_IDS.SIMPLE_SYRUP] },
       { amount: null, unit: 'garnish', tag_id: TAG_IDS.NUTMEG, optional: true },
     ],
   },

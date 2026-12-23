@@ -168,8 +168,8 @@ describe('Expanded Curated Library & Alternate Specs', () => {
     expect(tagSatisfiesRequirement(TAG_IDS.GENTIAN_LIQUEUR, TAG_IDS.AMARO, tagIndex)).toBe(1);
   });
 
-  it('contains all 127 curated recipes with valid tag references and alternate spec families', () => {
-    expect(SEED_RECIPES).toHaveLength(127);
+  it('contains all 142 curated recipes with valid tag references and alternate spec families', () => {
+    expect(SEED_RECIPES).toHaveLength(142);
     for (const r of SEED_RECIPES) {
       for (const ing of r.ingredients) {
         if (ing.tag_id) {
@@ -187,26 +187,24 @@ describe('Expanded Curated Library & Alternate Specs', () => {
         families.set(r.variant_group, (families.get(r.variant_group) ?? 0) + 1);
       }
     }
-    expect(families.size).toBe(9);
+    expect(families.size).toBe(10);
     expect(families.get('amaretto-sour')).toBe(2);
+    expect(families.get('eggnog')).toBe(4);
     for (const [, count] of families) {
       expect(count).toBeGreaterThanOrEqual(2);
     }
 
     const names = new Set(SEED_RECIPES.map((r) => r.name));
     expect(names.has('Jeffrey Morgenthaler’s Tequila & Sherry Egg Nog')).toBe(true);
-    expect(names.has('Penicillin')).toBe(true);
-    expect(names.has('Left Hand')).toBe(true);
-    expect(names.has('Little Giuseppe')).toBe(true);
-    expect(names.has('Last Word')).toBe(true);
-    expect(names.has('Manhattan (1884 Vintage)')).toBe(true);
-    expect(names.has('Improved Whiskey Cocktail')).toBe(true);
-    expect(names.has('Philadelphia Fish House Punch')).toBe(true);
-    expect(names.has('Rob Roy')).toBe(true);
-    expect(names.has('Ramos Gin Fizz')).toBe(true);
-    expect(names.has('Zombie')).toBe(true);
-    expect(names.has('Amaretto Sour')).toBe(true);
-    expect(names.has('Chartreuse Swizzle')).toBe(true);
+    expect(names.has('Jeffrey Morgenthaler’s Original Egg Nog')).toBe(true);
+    expect(names.has('Baltimore Eggnog (Wondrich Batch)')).toBe(true);
+    expect(names.has('Baltimore Eggnog (Single Serve)')).toBe(true);
+    expect(names.has('Hot Buttered Rum')).toBe(true);
+    expect(names.has('Tom and Jerry')).toBe(true);
+    expect(names.has('Blue Blazer')).toBe(true);
+    expect(names.has('Brandy Flip')).toBe(true);
+    expect(names.has('Coffee Cocktail')).toBe(true);
+    expect(names.has('Amaro Flip')).toBe(true);
   });
 });
 
