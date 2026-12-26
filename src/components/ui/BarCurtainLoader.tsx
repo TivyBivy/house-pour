@@ -64,7 +64,7 @@ function CurtainHalfOutline({ side }: { side: 'left' | 'right' }) {
   );
 }
 
-/** Compact inline outline shaker for any secondary loading state after opening curtains finish. */
+/** Compact inline outline Boston shaker for any secondary loading state after opening curtains finish. */
 export function InlineShakerLoader() {
   return (
     <div
@@ -83,11 +83,14 @@ export function InlineShakerLoader() {
         aria-hidden="true"
         style={{ color: 'var(--accent)' }}
       >
-        <g transform="translate(40 42)">
+        <g transform="translate(40 40)">
           <g className="hp-inline-shaker">
-            <path d="M -11 -7 L -8 22 C -7.8 23.5, -6.8 24.5, -5.4 24.5 H 5.4 C 6.8 24.5, 7.8 23.5, 8 22 L 11 -7 Z" />
-            <path d="M -11 -7 C -10.5 -12.5, -7.5 -15.5, -5 -16.5 H 5 C 7.5 -15.5, 10.5 -12.5, 11 -7" />
-            <path d="M -5 -16.5 L -4.3 -22 C -4.1 -23, -3.4 -23.5, -2.3 -23.5 H 2.3 C 3.4 -23.5, 4.1 -23, 4.3 -22 L 5 -16.5" />
+            {/* Large bottom tin */}
+            <path d="M -11.5 -1 L -7.8 25 C -7.6 25.8, -7 26.5, -6 26.5 H 6 C 7 26.5, 7.6 25.8, 7.8 25 L 11.5 -1 Z" />
+            {/* Nested small top tin (classic Boston seal) */}
+            <g transform="rotate(3 0 -1)">
+              <path d="M -9.8 -1 L -6.8 -21.5 C -6.6 -22.3, -6 -23, -5.2 -23 H 5.2 C 6 -23, 6.6 -22.3, 6.8 -21.5 L 9.8 -1" />
+            </g>
           </g>
         </g>
       </svg>
@@ -104,8 +107,9 @@ interface BarCurtainLoaderProps {
 
 /**
  * Full-screen theatrical outline curtain reveal:
- * 1. Closed outline curtains with a shaking cocktail shaker outline ("Setting the bar…").
- * 2. Once app data finishes loading, the shaker tilts to pour a clean outline stream into a coupe glass.
+ * 1. Closed outline curtains with a shaking two-piece Boston shaker outline ("Setting the bar…").
+ * 2. Once app data finishes loading, the Boston tins separate: the large tin tilts to pour into
+ *    a coupe glass while the smaller tin sets upright beside it.
  * 3. After the pour finishes, both curtains pull apart to left and right to reveal the live app, then unmount.
  */
 export function BarCurtainLoader({ loading }: BarCurtainLoaderProps) {
@@ -184,7 +188,7 @@ export function BarCurtainLoader({ loading }: BarCurtainLoaderProps) {
         <line x1="0" y1="6" x2="1000" y2="6" vectorEffect="non-scaling-stroke" />
       </svg>
 
-      {/* Center Stage: Simple Outline Shaker → Pour → Coupe */}
+      {/* Center Stage: Simple Outline Boston Shaker → Pour (with both tins) → Coupe */}
       <div
         data-parting={isParting}
         className="hp-loader-stage relative flex h-full w-full flex-col items-center justify-center px-6 text-center"
@@ -209,19 +213,42 @@ export function BarCurtainLoader({ loading }: BarCurtainLoaderProps) {
           >
             <defs>
               <clipPath id="hp-coupe-bowl-clip">
-                <path d="M 85 87 C 85 101, 97.5 109, 114 109 C 130.5 109, 143 101, 143 87 Z" />
+                <path d="M 93 87 C 93 101, 105.5 109, 122 109 C 138.5 109, 151 101, 151 87 Z" />
               </clipPath>
             </defs>
 
-            {/* Cocktail Shaker Outline (Cobbler) */}
-            <g className="hp-shaker-rig" data-phase={phase}>
-              {/* Tapered body */}
-              <path d="M -16 -11 L -11.5 33 C -11.3 34.8, -10 36, -8.2 36 H 8.2 C 10 36, 11.3 34.8, 11.5 33 L 16 -11 Z" />
-              {/* Domed strainer shoulder */}
-              <path d="M -16 -11 C -15.5 -19, -11 -23, -7.5 -24 H 7.5 C 11 -23, 15.5 -19, 16 -11" />
-              {/* Removable top cap */}
-              <g className="hp-shaker-cap">
-                <path d="M -7.5 -24 L -6.5 -32 C -6.3 -33.5, -5.2 -34.5, -3.5 -34.5 H 3.5 C 5.2 -34.5, 6.3 -33.5, 6.5 -32 L 7.5 -24" />
+            {/* Two-Piece Boston Shaker Assembly */}
+            <g className="hp-boston-shake" data-phase={phase}>
+              {/* Large Tin (28 oz — tilts to pour) */}
+              <g className="hp-tin-large" data-phase={phase}>
+                {/* Tapered tin body */}
+                <path d="M -17 -2 L -11.5 36.2 C -11.3 37.3, -10.4 38, -9.2 38 H 9.2 C 10.4 38, 11.3 37.3, 11.5 36.2 L 17 -2" />
+                {/* Sealed rim line (visible when shaking) */}
+                <path className="hp-tin-rim-sealed" data-phase={phase} d="M -18 -2 H 18" />
+                {/* Open mouth rim outline (visible when cracked open to pour) */}
+                <ellipse
+                  className="hp-tin-rim-open"
+                  data-phase={phase}
+                  cx="0"
+                  cy="-2"
+                  rx="17"
+                  ry="3"
+                />
+              </g>
+
+              {/* Smaller Cheater Tin (18 oz — separates & rests upright beside the coupe while pouring) */}
+              <g className="hp-tin-small" data-phase={phase}>
+                {/* Tapered smaller tin body */}
+                <path d="M -14.8 -2 L -10.2 -32.2 C -10 -33.3, -9.1 -34, -8 -34 H 8 C 9.1 -34, 10 -33.3, 10.2 -32.2 L 14.8 -2" />
+                {/* Open mouth rim outline (visible once set down beside the glass) */}
+                <ellipse
+                  className="hp-tin-rim-open"
+                  data-phase={phase}
+                  cx="0"
+                  cy="-2"
+                  rx="14.8"
+                  ry="2.6"
+                />
               </g>
             </g>
 
@@ -229,7 +256,7 @@ export function BarCurtainLoader({ loading }: BarCurtainLoaderProps) {
             <path
               className="hp-pour-stream"
               data-active={isPouring}
-              d="M 88 60 Q 112 63 114 93"
+              d="M 90 64 Q 118 66 122 93"
             />
 
             {/* Coupe Glass Outline + Rising Liquid Line */}
@@ -239,15 +266,15 @@ export function BarCurtainLoader({ loading }: BarCurtainLoaderProps) {
                 <path
                   className="hp-liquid-line"
                   data-active={isPouring || isParting}
-                  d="M 82 92 Q 98 90.5 114 92 T 146 92"
+                  d="M 90 92 Q 106 90.5 122 92 T 154 92"
                 />
               </g>
               {/* Coupe bowl */}
-              <path d="M 84 86 C 84 102, 97 110, 114 110 C 131 110, 144 102, 144 86 Z" />
+              <path d="M 92 86 C 92 102, 105 110, 122 110 C 139 110, 152 102, 152 86 Z" />
               {/* Stem */}
-              <path d="M 114 110 V 136" />
+              <path d="M 122 110 V 136" />
               {/* Foot */}
-              <path d="M 98 136 H 130" />
+              <path d="M 106 136 H 138" />
             </g>
           </svg>
 
