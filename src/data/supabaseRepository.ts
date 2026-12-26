@@ -2,6 +2,7 @@ import type { SupabaseClient, User } from '@supabase/supabase-js';
 import type {
   BarItem,
   HousePourBackup,
+  PourLogEntry,
   Profile,
   Recipe,
   RecipeIngredient,
@@ -14,6 +15,7 @@ import type {
   CreateTagInput,
   DataRepository,
   SaveBarItemInput,
+  SavePourLogInput,
   SaveRecipeInput,
   UpdateTagInput,
 } from './repository';
@@ -40,6 +42,35 @@ interface RawRecipeRow {
   created_at: string;
   profiles?: { display_name: string } | { display_name: string }[] | null;
   recipe_ingredients?: RecipeIngredient[] | null;
+}
+
+interface RawPourLogRow {
+  id: string;
+  user_id: string;
+  recipe_id: string;
+  body: string;
+  rating: number | null;
+  bottles_used: string[] | null;
+  is_public: boolean;
+  created_at: string;
+  updated_at: string;
+  profiles?: { display_name: string } | { display_name: string }[] | null;
+}
+
+function mapRawPourLog(row: RawPourLogRow): PourLogEntry {
+  const profileObj = Array.isArray(row.profiles) ? row.profiles[0] : row.profiles;
+  return {
+    id: row.id,
+    user_id: row.user_id,
+    author_display_name: profileObj?.display_name || 'Bartender',
+    recipe_id: row.recipe_id,
+    body: row.body,
+    rating: row.rating !== null && row.rating !== undefined ? Number(row.rating) : null,
+    bottles_used: row.bottles_used ?? [],
+    is_public: row.is_public,
+    created_at: row.created_at,
+    updated_at: row.updated_at,
+  };
 }
 
 function mapRawRecipe(row: RawRecipeRow): Recipe {
@@ -122,7 +153,7 @@ export class SupabaseRepository implements DataRepository {
   async loadSnapshot(): Promise<AppSnapshot> {
     const profile = await this.ensureProfile();
 
-    const [tagsRes, barRes, recipesRes, metaRes, shoppingRes] = await Promise.all([
+    const [tagsRes, barRes, recipesRes, metaRes, shoppingRes, pourLogsRes] = await Promise.all([
       this.client
         .from('tags')
         .select('id, user_id, name, slug, parent_id, category_group')
@@ -155,6 +186,15 @@ export class SupabaseRepository implements DataRepository {
         .select('id, user_id, tag_id, custom_label, checked, created_at')
         .eq('user_id', this.user.id)
         .order('created_at', { ascending: false }),
+      this.client
+        .from('pour_logs')
+        .select(
+          `
+          id, user_id, recipe_id, body, rating, bottles_used, is_public, created_at, updated_at,
+          profiles ( display_name )
+        `,
+        )
+        .order('created_at', { ascending: false }),
     ]);
 
     if (tagsRes.error) throw new Error(tagsRes.error.message);
@@ -162,6 +202,7 @@ export class SupabaseRepository implements DataRepository {
     if (recipesRes.error) throw new Error(recipesRes.error.message);
     if (metaRes.error) throw new Error(metaRes.error.message);
     if (shoppingRes.error) throw new Error(shoppingRes.error.message);
+    if (pourLogsRes.error) throw new Error(pourLogsRes.error.message);
 
     const barItems: BarItem[] = (barRes.data ?? []).map((row) => ({
       ...row,
@@ -173,6 +214,10 @@ export class SupabaseRepository implements DataRepository {
       mapRawRecipe,
     );
 
+    const pourLogs: PourLogEntry[] = (
+      (pourLogsRes.data ?? []) as unknown as RawPourLogRow[]
+    ).map(mapRawPourLog);
+
     return {
       profile,
       tags: (tagsRes.data ?? []) as Tag[],
@@ -180,6 +225,7 @@ export class SupabaseRepository implements DataRepository {
       recipes,
       userRecipeMeta: (metaRes.data ?? []) as UserRecipeMeta[],
       shoppingList: (shoppingRes.data ?? []) as ShoppingListItem[],
+      pourLogs,
     };
   }
 
@@ -487,6 +533,77 @@ export class SupabaseRepository implements DataRepository {
 
     if (error) throw new Error(error.message);
     return data as UserRecipeMeta;
+  }
+
+  async savePourLog(input: SavePourLogInput): Promise<PourLogEntry> {
+    const trimmedBody = input.body.trim();
+    if (!trimmedBody) throw new Error('Please write a tasting note before saving.');
+
+    const cleanedBottles = Array.from(
+      new Set(input.bottles_used.map((b) => b.trim()).filter(Boolean)),
+    );
+
+    const selectClause = `
+      id, user_id, recipe_id, body, rating, bottles_used, is_public, created_at, updated_at,
+      profiles ( display_name )
+    `;
+
+    if (input.id) {
+      const { data, error } = await this.client
+        .from('pour_logs')
+        .update({
+          body: trimmedBody,
+          rating: input.rating,
+          bottles_used: cleanedBottles,
+          is_public: input.is_public,
+        })
+        .eq('id', input.id)
+        .eq('user_id', this.user.id)
+        .select(selectClause)
+        .single();
+
+      if (error) throw new Error(error.message);
+      return mapRawPourLog(data as unknown as RawPourLogRow);
+    }
+
+    const { data, error } = await this.client
+      .from('pour_logs')
+      .insert({
+        user_id: this.user.id,
+        recipe_id: input.recipe_id,
+        body: trimmedBody,
+        rating: input.rating,
+        bottles_used: cleanedBottles,
+        is_public: input.is_public,
+      })
+      .select(selectClause)
+      .single();
+
+    if (error) throw new Error(error.message);
+    return mapRawPourLog(data as unknown as RawPourLogRow);
+  }
+
+  async togglePourLogPublic(id: string, is_public: boolean): Promise<PourLogEntry> {
+    const { data, error } = await this.client
+      .from('pour_logs')
+      .update({ is_public })
+      .eq('id', id)
+      .eq('user_id', this.user.id)
+      .select(
+        `
+        id, user_id, recipe_id, body, rating, bottles_used, is_public, created_at, updated_at,
+        profiles ( display_name )
+      `,
+      )
+      .single();
+
+    if (error) throw new Error(error.message);
+    return mapRawPourLog(data as unknown as RawPourLogRow);
+  }
+
+  async deletePourLog(id: string): Promise<void> {
+    const { error } = await this.client.from('pour_logs').delete().eq('id', id);
+    if (error) throw new Error(error.message);
   }
 
   async addShoppingItem(input: {

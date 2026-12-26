@@ -110,6 +110,19 @@ export interface UserRecipeMeta {
   private_notes: string | null;
 }
 
+export interface PourLogEntry {
+  id: string;
+  user_id: string;
+  author_display_name: string;
+  recipe_id: string;
+  body: string;
+  rating: number | null;
+  bottles_used: string[];
+  is_public: boolean;
+  created_at: string;
+  updated_at: string;
+}
+
 export interface ShoppingListItem {
   id: string;
   user_id: string;
@@ -180,6 +193,8 @@ export interface ExportOptions {
 
 export type AppTab = 'make' | 'bar' | 'community' | 'profile';
 export type ReadinessFilter = 'ready' | 'missing_1' | 'all';
+export type RecipeSourceFilter = 'all' | 'curated' | 'community';
+export type PourLogScope = 'all' | 'society' | 'mine' | 'private';
 
 export interface HousePourBackup {
   version: 1;
@@ -190,4 +205,5 @@ export interface HousePourBackup {
   recipes: Recipe[];
   user_recipe_meta: UserRecipeMeta[];
   shopping_list: ShoppingListItem[];
+  pour_logs?: PourLogEntry[];
 }

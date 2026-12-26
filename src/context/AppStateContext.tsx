@@ -10,6 +10,7 @@ import type { Session, User } from '@supabase/supabase-js';
 import type {
   BarItem,
   HousePourBackup,
+  PourLogEntry,
   Profile,
   Recipe,
   RecipeEvaluation,
@@ -22,6 +23,7 @@ import type {
   CreateTagInput,
   DataRepository,
   SaveBarItemInput,
+  SavePourLogInput,
   SaveRecipeInput,
   UpdateTagInput,
 } from '../data/repository';
@@ -51,6 +53,7 @@ interface AppStateContextValue {
   userRecipeMeta: UserRecipeMeta[];
   metaByRecipeId: Map<string, UserRecipeMeta>;
   shoppingList: ShoppingListItem[];
+  pourLogs: PourLogEntry[];
   evaluationsByRecipeId: Map<string, RecipeEvaluation>;
   canInstallPwa: boolean;
   triggerPwaInstall: () => Promise<void>;
@@ -78,6 +81,9 @@ interface AppStateContextValue {
     recipeId: string,
     patch: Partial<Pick<UserRecipeMeta, 'is_favorite' | 'private_rating' | 'private_notes'>>,
   ) => Promise<void>;
+  savePourLog: (input: SavePourLogInput) => Promise<PourLogEntry>;
+  togglePourLogPublic: (id: string, is_public: boolean) => Promise<void>;
+  deletePourLog: (id: string) => Promise<void>;
   addShoppingItem: (input: { tag_id: string | null; custom_label: string }) => Promise<void>;
   toggleShoppingItem: (id: string, checked: boolean) => Promise<void>;
   deleteShoppingItem: (id: string) => Promise<void>;
@@ -123,6 +129,7 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
   const [recipes, setRecipes] = useState<Recipe[]>([]);
   const [userRecipeMeta, setUserRecipeMeta] = useState<UserRecipeMeta[]>([]);
   const [shoppingList, setShoppingList] = useState<ShoppingListItem[]>([]);
+  const [pourLogs, setPourLogs] = useState<PourLogEntry[]>([]);
   const [installPrompt, setInstallPrompt] = useState<BeforeInstallPromptEvent | null>(null);
 
   // Capture PWA beforeinstallprompt
@@ -183,6 +190,7 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
       setRecipes(snap.recipes);
       setUserRecipeMeta(snap.userRecipeMeta);
       setShoppingList(snap.shoppingList);
+      setPourLogs(snap.pourLogs);
       applyThemeToDocument(snap.profile.theme);
     } catch (err) {
       showToast(err instanceof Error ? err.message : 'Failed to load bar data', 'error');
@@ -282,6 +290,13 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
             r.author_id === updated.id ? { ...r, author_display_name: updated.display_name } : r,
           ),
         );
+        setPourLogs((prev) =>
+          prev.map((log) =>
+            log.user_id === updated.id
+              ? { ...log, author_display_name: updated.display_name }
+              : log,
+          ),
+        );
       }
     },
     [repository],
@@ -377,6 +392,7 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
       await repository.deleteRecipe(id);
       setRecipes((prev) => prev.filter((r) => r.id !== id));
       setUserRecipeMeta((prev) => prev.filter((m) => m.recipe_id !== id));
+      setPourLogs((prev) => prev.filter((log) => log.recipe_id !== id));
       showToast('Recipe deleted', 'info');
     },
     [repository, showToast],
@@ -386,8 +402,13 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
     async (id: string, is_public: boolean) => {
       const updated = await repository.toggleRecipePublic(id, is_public);
       setRecipes((prev) => prev.map((r) => (r.id === updated.id ? updated : r)));
+      if (!is_public) {
+        setPourLogs((prev) =>
+          prev.map((log) => (log.recipe_id === id ? { ...log, is_public: false } : log)),
+        );
+      }
       showToast(
-        is_public ? 'Shared to Community' : 'Set back to Private',
+        is_public ? 'Shared to Community Recipes' : 'Set back to Private',
         'info',
       );
     },
@@ -432,6 +453,53 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
       });
     },
     [repository],
+  );
+
+  const savePourLog = useCallback(
+    async (input: SavePourLogInput) => {
+      const saved = await repository.savePourLog(input);
+      setPourLogs((prev) => {
+        const exists = prev.some((entry) => entry.id === saved.id);
+        return exists
+          ? prev.map((entry) => (entry.id === saved.id ? saved : entry))
+          : [saved, ...prev];
+      });
+      showToast(
+        input.id
+          ? 'Updated pour note'
+          : saved.is_public
+            ? 'Posted to Society Pour Log'
+            : 'Saved private pour note',
+      );
+      return saved;
+    },
+    [repository, showToast],
+  );
+
+  const togglePourLogPublic = useCallback(
+    async (id: string, is_public: boolean) => {
+      try {
+        const updated = await repository.togglePourLogPublic(id, is_public);
+        setPourLogs((prev) => prev.map((entry) => (entry.id === updated.id ? updated : entry)));
+        showToast(
+          is_public ? 'Published note to Society Pour Log' : 'Set note back to Private',
+          'info',
+        );
+      } catch (err) {
+        showToast(err instanceof Error ? err.message : 'Could not update note visibility', 'error');
+        throw err;
+      }
+    },
+    [repository, showToast],
+  );
+
+  const deletePourLog = useCallback(
+    async (id: string) => {
+      await repository.deletePourLog(id);
+      setPourLogs((prev) => prev.filter((entry) => entry.id !== id));
+      showToast('Pour note deleted', 'info');
+    },
+    [repository, showToast],
   );
 
   const addShoppingItem = useCallback(
@@ -493,6 +561,7 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
       setRecipes(snap.recipes);
       setUserRecipeMeta(snap.userRecipeMeta);
       setShoppingList(snap.shoppingList);
+      setPourLogs(snap.pourLogs);
       applyThemeToDocument(snap.profile.theme);
       showToast('Backup imported successfully');
     },
@@ -514,6 +583,7 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
         userRecipeMeta,
         metaByRecipeId,
         shoppingList,
+        pourLogs,
         evaluationsByRecipeId,
         canInstallPwa: Boolean(installPrompt),
         triggerPwaInstall,
@@ -534,6 +604,9 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
         toggleRecipeCurated,
         forkRecipe,
         upsertUserRecipeMeta,
+        savePourLog,
+        togglePourLogPublic,
+        deletePourLog,
         addShoppingItem,
         toggleShoppingItem,
         deleteShoppingItem,

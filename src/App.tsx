@@ -5,6 +5,7 @@ import { AppStateProvider, useAppState } from './context/AppStateContext';
 import { AppShell } from './components/layout/AppShell';
 import { CocktailCatalogView } from './components/make/CocktailCatalogView';
 import { MyBarView } from './components/bar/MyBarView';
+import { PourLogView } from './components/society/PourLogView';
 import { ProfileView } from './components/profile/ProfileView';
 import { RecipeDetailDrawer } from './components/modals/RecipeDetailDrawer';
 import { RecipeFormModal } from './components/modals/RecipeFormModal';
@@ -44,7 +45,6 @@ function HousePourWorkspace() {
         <>
           {activeTab === 'make' && (
             <CocktailCatalogView
-              mode="make"
               onSelectRecipe={setSelectedRecipeId}
               onOpenExport={() => setExportOpen(true)}
               onGoToBar={() => setActiveTab('bar')}
@@ -56,11 +56,9 @@ function HousePourWorkspace() {
           )}
 
           {activeTab === 'community' && (
-            <CocktailCatalogView
-              mode="community"
+            <PourLogView
               onSelectRecipe={setSelectedRecipeId}
-              onOpenExport={() => setExportOpen(true)}
-              onGoToBar={() => setActiveTab('bar')}
+              onGoToMenu={() => setActiveTab('make')}
             />
           )}
 
@@ -70,9 +68,14 @@ function HousePourWorkspace() {
 
       <RecipeDetailDrawer
         recipeId={selectedRecipeId}
+        canComposePourNote={activeTab === 'make'}
         onClose={() => setSelectedRecipeId(null)}
         onEditRecipe={openEditRecipe}
         onSelectRecipe={setSelectedRecipeId}
+        onOpenInMenu={(id) => {
+          setActiveTab('make');
+          setSelectedRecipeId(id);
+        }}
       />
 
       <RecipeFormModal

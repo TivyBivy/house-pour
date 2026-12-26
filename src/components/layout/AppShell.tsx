@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import {
-  Compass,
+  BookOpen,
   Feather,
   Martini,
   Package,
@@ -24,7 +24,7 @@ interface AppShellProps {
 const NAV_ITEMS: { id: AppTab; label: string; roman: string; icon: React.ComponentType<{ className?: string }> }[] = [
   { id: 'make', label: 'Menu', roman: 'I', icon: Martini },
   { id: 'bar', label: 'Cellar', roman: 'II', icon: Wine },
-  { id: 'community', label: 'Society', roman: 'III', icon: Compass },
+  { id: 'community', label: 'Pour Log', roman: 'III', icon: BookOpen },
   { id: 'profile', label: 'Ledger', roman: 'IV', icon: User },
 ];
 
@@ -40,7 +40,7 @@ export function AppShell({
 
   const inStockCount = barItems.filter((i) => i.in_stock).length;
   const openShoppingCount = shoppingList.filter((i) => !i.checked).length;
-  const showFab = activeTab === 'make' || activeTab === 'community';
+  const showFab = activeTab === 'make';
 
   return (
     <div className="min-h-dvh flex flex-col lg:flex-row">

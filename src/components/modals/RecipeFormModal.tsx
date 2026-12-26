@@ -44,12 +44,20 @@ interface IngredientRowState {
 const UNIT_OPTIONS = [
   'oz',
   'ml',
+  'cl',
   'dashes',
   'dash',
   'barspoon',
   'drops',
   'tsp',
   'tbsp',
+  'cup',
+  'quart',
+  'whole',
+  'leaves',
+  'sprigs',
+  'wedges',
+  'slices',
   'top',
   'rinse',
   'garnish',
@@ -621,6 +629,9 @@ export function RecipeFormModal({
                         color: 'var(--text-primary)',
                       }}
                     >
+                      {row.unit && !UNIT_OPTIONS.includes(row.unit) && (
+                        <option value={row.unit}>{row.unit}</option>
+                      )}
                       {UNIT_OPTIONS.map((u) => (
                         <option key={u} value={u}>
                           {u}

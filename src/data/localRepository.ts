@@ -1,6 +1,7 @@
 import type {
   BarItem,
   HousePourBackup,
+  PourLogEntry,
   Profile,
   Recipe,
   ShoppingListItem,
@@ -12,6 +13,7 @@ import type {
   CreateTagInput,
   DataRepository,
   SaveBarItemInput,
+  SavePourLogInput,
   SaveRecipeInput,
   UpdateTagInput,
 } from './repository';
@@ -28,7 +30,7 @@ function buildInitialCommunityExtras(): Recipe[] {
   const now = '2026-12-21T20:15:00.000Z';
   return [
     {
-      id: '20000000-0000-4000-8000-000000000091',
+      id: '20000000-0000-4000-8000-000000009001',
       author_id: '00000000-0000-4000-8000-00000000c001',
       author_display_name: 'Elena V.',
       forked_from_id: null,
@@ -46,8 +48,8 @@ function buildInitialCommunityExtras(): Recipe[] {
       created_at: now,
       ingredients: [
         {
-          id: '30000000-0000-4000-8000-000000009101',
-          recipe_id: '20000000-0000-4000-8000-000000000091',
+          id: '30000000-0000-4000-8000-000090010001',
+          recipe_id: '20000000-0000-4000-8000-000000009001',
           amount: 1.5,
           unit: 'oz',
           tag_id: TAG_IDS.JAMAICAN_RUM,
@@ -58,8 +60,8 @@ function buildInitialCommunityExtras(): Recipe[] {
           sort_order: 0,
         },
         {
-          id: '30000000-0000-4000-8000-000000009102',
-          recipe_id: '20000000-0000-4000-8000-000000000091',
+          id: '30000000-0000-4000-8000-000090010002',
+          recipe_id: '20000000-0000-4000-8000-000000009001',
           amount: 0.5,
           unit: 'oz',
           tag_id: TAG_IDS.CAMPARI,
@@ -70,8 +72,8 @@ function buildInitialCommunityExtras(): Recipe[] {
           sort_order: 1,
         },
         {
-          id: '30000000-0000-4000-8000-000000009103',
-          recipe_id: '20000000-0000-4000-8000-000000000091',
+          id: '30000000-0000-4000-8000-000090010003',
+          recipe_id: '20000000-0000-4000-8000-000000009001',
           amount: 0.75,
           unit: 'oz',
           tag_id: TAG_IDS.LIME_JUICE,
@@ -82,8 +84,8 @@ function buildInitialCommunityExtras(): Recipe[] {
           sort_order: 2,
         },
         {
-          id: '30000000-0000-4000-8000-000000009104',
-          recipe_id: '20000000-0000-4000-8000-000000000091',
+          id: '30000000-0000-4000-8000-000090010004',
+          recipe_id: '20000000-0000-4000-8000-000000009001',
           amount: 0.5,
           unit: 'oz',
           tag_id: TAG_IDS.DEMERARA_SYRUP,
@@ -96,7 +98,7 @@ function buildInitialCommunityExtras(): Recipe[] {
       ],
     },
     {
-      id: '20000000-0000-4000-8000-000000000092',
+      id: '20000000-0000-4000-8000-000000009002',
       author_id: '00000000-0000-4000-8000-00000000c002',
       author_display_name: 'Marcus K.',
       forked_from_id: null,
@@ -113,8 +115,8 @@ function buildInitialCommunityExtras(): Recipe[] {
       created_at: now,
       ingredients: [
         {
-          id: '30000000-0000-4000-8000-000000009201',
-          recipe_id: '20000000-0000-4000-8000-000000000092',
+          id: '30000000-0000-4000-8000-000090020001',
+          recipe_id: '20000000-0000-4000-8000-000000009002',
           amount: 1.0,
           unit: 'oz',
           tag_id: TAG_IDS.RYE_WHISKEY,
@@ -125,8 +127,8 @@ function buildInitialCommunityExtras(): Recipe[] {
           sort_order: 0,
         },
         {
-          id: '30000000-0000-4000-8000-000000009202',
-          recipe_id: '20000000-0000-4000-8000-000000000092',
+          id: '30000000-0000-4000-8000-000090020002',
+          recipe_id: '20000000-0000-4000-8000-000000009002',
           amount: 0.75,
           unit: 'oz',
           tag_id: TAG_IDS.SWEET_VERMOUTH,
@@ -137,8 +139,8 @@ function buildInitialCommunityExtras(): Recipe[] {
           sort_order: 1,
         },
         {
-          id: '30000000-0000-4000-8000-000000009203',
-          recipe_id: '20000000-0000-4000-8000-000000000092',
+          id: '30000000-0000-4000-8000-000090020003',
+          recipe_id: '20000000-0000-4000-8000-000000009002',
           amount: 0.5,
           unit: 'oz',
           tag_id: TAG_IDS.APEROL,
@@ -149,8 +151,8 @@ function buildInitialCommunityExtras(): Recipe[] {
           sort_order: 2,
         },
         {
-          id: '30000000-0000-4000-8000-000000009204',
-          recipe_id: '20000000-0000-4000-8000-000000000092',
+          id: '30000000-0000-4000-8000-000090020004',
+          recipe_id: '20000000-0000-4000-8000-000000009002',
           amount: 3.0,
           unit: 'oz',
           tag_id: TAG_IDS.CLUB_SODA,
@@ -161,8 +163,8 @@ function buildInitialCommunityExtras(): Recipe[] {
           sort_order: 3,
         },
         {
-          id: '30000000-0000-4000-8000-000000009205',
-          recipe_id: '20000000-0000-4000-8000-000000000092',
+          id: '30000000-0000-4000-8000-000090020005',
+          recipe_id: '20000000-0000-4000-8000-000000009002',
           amount: null,
           unit: 'garnish',
           tag_id: TAG_IDS.ORANGE_TWIST,
@@ -173,6 +175,51 @@ function buildInitialCommunityExtras(): Recipe[] {
           sort_order: 4,
         },
       ],
+    },
+  ];
+}
+
+function buildInitialPourLogs(): PourLogEntry[] {
+  const manhattanId = SEED_RECIPES.find((r) => r.name === 'Manhattan')?.id ?? '20000000-0000-4000-8000-000000000013';
+  const lastWordId = SEED_RECIPES.find((r) => r.name === 'Last Word')?.id ?? '20000000-0000-4000-8000-000000000020';
+  const daiquiriId = SEED_RECIPES.find((r) => r.name === 'Daiquiri')?.id ?? '20000000-0000-4000-8000-000000000003';
+
+  return [
+    {
+      id: '60000000-0000-4000-8000-000000000001',
+      user_id: '00000000-0000-4000-8000-00000000c001',
+      author_display_name: 'Elena V.',
+      recipe_id: manhattanId,
+      body: 'Stirred 25 seconds over big hand-cracked cubes. Rittenhouse 100 proof cuts right through Carpano Antica — expressed orange peel instead of a cherry on the second round and loved the brightness.',
+      rating: 5,
+      bottles_used: ['Rittenhouse Rye BiB', 'Carpano Antica Formula', 'Angostura Aromatic Bitters'],
+      is_public: true,
+      created_at: '2026-12-24T03:20:00.000Z',
+      updated_at: '2026-12-24T03:20:00.000Z',
+    },
+    {
+      id: '60000000-0000-4000-8000-000000000002',
+      user_id: '00000000-0000-4000-8000-00000000c002',
+      author_display_name: 'Marcus K.',
+      recipe_id: lastWordId,
+      body: 'Dialed the Maraschino back by a barspoon so the Green Chartreuse herbal finish could lead. Double-straining into a freezer-chilled Nick & Nora makes a huge difference.',
+      rating: 5,
+      bottles_used: ['Beefeater London Dry Gin', 'Green Chartreuse', 'Luxardo Maraschino'],
+      is_public: true,
+      created_at: '2026-12-23T01:45:00.000Z',
+      updated_at: '2026-12-23T01:45:00.000Z',
+    },
+    {
+      id: '60000000-0000-4000-8000-000000000003',
+      user_id: DEMO_USER_ID,
+      author_display_name: 'Home Bartender',
+      recipe_id: daiquiriId,
+      body: 'Personal house ratio check: 0.75 oz rich demerara was a touch lush with Probitas — try 0.5 oz rich or 0.75 oz 1:1 simple next Friday.',
+      rating: 4,
+      bottles_used: ['Plantation 3 Stars White Rum', 'Fresh Lime Juice', 'Rich Demerara Syrup'],
+      is_public: false,
+      created_at: '2026-12-25T02:10:00.000Z',
+      updated_at: '2026-12-25T02:10:00.000Z',
     },
   ];
 }
@@ -218,6 +265,7 @@ function createSeededState(): AppSnapshot {
         created_at: now,
       },
     ],
+    pourLogs: buildInitialPourLogs(),
   };
 }
 
@@ -230,6 +278,45 @@ function readState(): AppSnapshot {
       return seeded;
     }
     const parsed = JSON.parse(raw) as AppSnapshot;
+
+    // Repair legacy ID collisions where demo community extras used ...0091 / ...0092
+    const remappedIds: Record<string, string> = {};
+    const dedupedRecipes: Recipe[] = [];
+    const seenIds = new Set<string>();
+    for (const r of parsed.recipes ?? []) {
+      let recipe = r;
+      if (
+        !r.is_curated &&
+        r.id === '20000000-0000-4000-8000-000000000091' &&
+        r.name === 'Bitter Kingston Daiquiri'
+      ) {
+        const nextId = '20000000-0000-4000-8000-000000009001';
+        remappedIds[r.id] = nextId;
+        recipe = {
+          ...r,
+          id: nextId,
+          ingredients: r.ingredients.map((ing) => ({ ...ing, recipe_id: nextId })),
+        };
+      } else if (
+        !r.is_curated &&
+        r.id === '20000000-0000-4000-8000-000000000092' &&
+        r.name === 'Midnight Rye Spritz'
+      ) {
+        const nextId = '20000000-0000-4000-8000-000000009002';
+        remappedIds[r.id] = nextId;
+        recipe = {
+          ...r,
+          id: nextId,
+          ingredients: r.ingredients.map((ing) => ({ ...ing, recipe_id: nextId })),
+        };
+      }
+      if (!seenIds.has(recipe.id)) {
+        seenIds.add(recipe.id);
+        dedupedRecipes.push(recipe);
+      }
+    }
+    parsed.recipes = dedupedRecipes;
+
     // Ensure global seeded tags and curated classics stay up to date
     const existingTagIds = new Set(parsed.tags.map((t) => t.id));
     for (const seedTag of SEED_TAGS) {
@@ -247,6 +334,15 @@ function readState(): AppSnapshot {
         ex.variant_label = seedRec.variant_label;
       }
     }
+
+    if (!Array.isArray(parsed.pourLogs)) {
+      parsed.pourLogs = buildInitialPourLogs();
+    } else if (Object.keys(remappedIds).length > 0) {
+      parsed.pourLogs = parsed.pourLogs.map((log) =>
+        remappedIds[log.recipe_id] ? { ...log, recipe_id: remappedIds[log.recipe_id] } : log,
+      );
+    }
+
     return parsed;
   } catch {
     return createSeededState();
@@ -273,10 +369,15 @@ export class LocalDemoRepository implements DataRepository {
   ): Promise<Profile> {
     const state = readState();
     state.profile = { ...state.profile, ...patch };
-    // Sync display name on recipes authored by demo user
+    // Sync display name on recipes and pour logs authored by demo user
     if (patch.display_name) {
       state.recipes = state.recipes.map((r) =>
         r.author_id === state.profile.id ? { ...r, author_display_name: patch.display_name! } : r,
+      );
+      state.pourLogs = state.pourLogs.map((log) =>
+        log.user_id === state.profile.id
+          ? { ...log, author_display_name: patch.display_name! }
+          : log,
       );
     }
     writeState(state);
@@ -451,6 +552,7 @@ export class LocalDemoRepository implements DataRepository {
     const state = readState();
     state.recipes = state.recipes.filter((r) => r.id !== id);
     state.userRecipeMeta = state.userRecipeMeta.filter((m) => m.recipe_id !== id);
+    state.pourLogs = state.pourLogs.filter((log) => log.recipe_id !== id);
     writeState(state);
   }
 
@@ -459,7 +561,12 @@ export class LocalDemoRepository implements DataRepository {
     const recipe = state.recipes.find((r) => r.id === id);
     if (!recipe) throw new Error('Recipe not found.');
     recipe.is_public = is_public;
-    if (!is_public) recipe.is_curated = false;
+    if (!is_public) {
+      recipe.is_curated = false;
+      state.pourLogs = state.pourLogs.map((log) =>
+        log.recipe_id === id ? { ...log, is_public: false } : log,
+      );
+    }
     writeState(state);
     return { ...recipe };
   }
@@ -520,6 +627,78 @@ export class LocalDemoRepository implements DataRepository {
     state.userRecipeMeta.push(created);
     writeState(state);
     return created;
+  }
+
+  async savePourLog(input: SavePourLogInput): Promise<PourLogEntry> {
+    const state = readState();
+    const trimmedBody = input.body.trim();
+    if (!trimmedBody) throw new Error('Please write a tasting note before saving.');
+
+    const recipe = state.recipes.find((r) => r.id === input.recipe_id);
+    if (!recipe) throw new Error('Cocktail recipe not found.');
+    if (input.is_public && !recipe.is_public) {
+      throw new Error('Publish this recipe first before sharing a pour note with Society.');
+    }
+
+    const now = new Date().toISOString();
+    const cleanedBottles = Array.from(
+      new Set(input.bottles_used.map((b) => b.trim()).filter(Boolean)),
+    );
+
+    if (input.id) {
+      const idx = state.pourLogs.findIndex((log) => log.id === input.id);
+      if (idx !== -1) {
+        const updated: PourLogEntry = {
+          ...state.pourLogs[idx],
+          body: trimmedBody,
+          rating: input.rating,
+          bottles_used: cleanedBottles,
+          is_public: input.is_public,
+          updated_at: now,
+        };
+        state.pourLogs[idx] = updated;
+        writeState(state);
+        return updated;
+      }
+    }
+
+    const created: PourLogEntry = {
+      id: crypto.randomUUID(),
+      user_id: state.profile.id,
+      author_display_name: state.profile.display_name,
+      recipe_id: input.recipe_id,
+      body: trimmedBody,
+      rating: input.rating,
+      bottles_used: cleanedBottles,
+      is_public: input.is_public,
+      created_at: now,
+      updated_at: now,
+    };
+    state.pourLogs.unshift(created);
+    writeState(state);
+    return created;
+  }
+
+  async togglePourLogPublic(id: string, is_public: boolean): Promise<PourLogEntry> {
+    const state = readState();
+    const log = state.pourLogs.find((entry) => entry.id === id);
+    if (!log) throw new Error('Pour note not found.');
+    if (is_public) {
+      const recipe = state.recipes.find((r) => r.id === log.recipe_id);
+      if (recipe && !recipe.is_public) {
+        throw new Error('Publish this recipe first before sharing a pour note with Society.');
+      }
+    }
+    log.is_public = is_public;
+    log.updated_at = new Date().toISOString();
+    writeState(state);
+    return { ...log };
+  }
+
+  async deletePourLog(id: string): Promise<void> {
+    const state = readState();
+    state.pourLogs = state.pourLogs.filter((entry) => entry.id !== id);
+    writeState(state);
   }
 
   async addShoppingItem(input: {

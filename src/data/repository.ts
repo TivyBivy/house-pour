@@ -2,6 +2,7 @@ import type {
   BarItem,
   BarSection,
   HousePourBackup,
+  PourLogEntry,
   Profile,
   Recipe,
   RecipeIngredient,
@@ -18,6 +19,7 @@ export interface AppSnapshot {
   recipes: Recipe[];
   userRecipeMeta: UserRecipeMeta[];
   shoppingList: ShoppingListItem[];
+  pourLogs: PourLogEntry[];
 }
 
 export interface CreateTagInput {
@@ -59,6 +61,15 @@ export interface SaveRecipeInput {
   ingredients: Omit<RecipeIngredient, 'id' | 'recipe_id'>[];
 }
 
+export interface SavePourLogInput {
+  id?: string;
+  recipe_id: string;
+  body: string;
+  rating: number | null;
+  bottles_used: string[];
+  is_public: boolean;
+}
+
 export interface DataRepository {
   mode: 'supabase' | 'demo';
   loadSnapshot(): Promise<AppSnapshot>;
@@ -78,6 +89,9 @@ export interface DataRepository {
     recipeId: string,
     patch: Partial<Pick<UserRecipeMeta, 'is_favorite' | 'private_rating' | 'private_notes'>>,
   ): Promise<UserRecipeMeta>;
+  savePourLog(input: SavePourLogInput): Promise<PourLogEntry>;
+  togglePourLogPublic(id: string, is_public: boolean): Promise<PourLogEntry>;
+  deletePourLog(id: string): Promise<void>;
   addShoppingItem(input: { tag_id: string | null; custom_label: string }): Promise<ShoppingListItem>;
   toggleShoppingItem(id: string, checked: boolean): Promise<ShoppingListItem>;
   deleteShoppingItem(id: string): Promise<void>;

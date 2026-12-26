@@ -11,6 +11,7 @@ import {
   type DrinkStyle,
   type ReadinessFilter,
   type RecipeEvaluation,
+  type RecipeSourceFilter,
 } from '../../types/domain';
 import { BASE_SPIRIT_FILTERS } from '../../data/seedTags';
 import { useAppState } from '../../context/AppStateContext';
@@ -24,14 +25,12 @@ import { WhatToBuyNextBar } from './WhatToBuyNextBar';
 import { DealersChoiceModal } from './DealersChoiceModal';
 
 interface CocktailCatalogViewProps {
-  mode: 'make' | 'community';
   onSelectRecipe: (recipeId: string) => void;
   onOpenExport: () => void;
   onGoToBar: () => void;
 }
 
 export function CocktailCatalogView({
-  mode,
   onSelectRecipe,
   onOpenExport,
   onGoToBar,
@@ -48,28 +47,41 @@ export function CocktailCatalogView({
 
   const [search, setSearch] = useState('');
   const [readiness, setReadiness] = useState<ReadinessFilter>('all');
+  const [sourceFilter, setSourceFilter] = useState<RecipeSourceFilter>('all');
   const [selectedStyles, setSelectedStyles] = useState<DrinkStyle[]>([]);
   const [selectedSpirits, setSelectedSpirits] = useState<string[]>([]);
   const [favoritesOnly, setFavoritesOnly] = useState(false);
-  const [communityScope, setCommunityScope] = useState<'curated' | 'all'>('curated');
 
   const [dealersChoiceOpen, setDealersChoiceOpen] = useState(false);
   const [pickedEval, setPickedEval] = useState<RecipeEvaluation | null>(null);
 
+  const accessibleRecipes = useMemo(
+    () =>
+      recipes.filter((r) => r.author_id === profile.id || r.is_curated || r.is_public),
+    [recipes, profile.id],
+  );
+
+  const sourceCounts = useMemo(() => {
+    let curated = 0;
+    let community = 0;
+    for (const r of accessibleRecipes) {
+      if (r.is_curated) curated += 1;
+      else community += 1;
+    }
+    return { all: accessibleRecipes.length, curated, community };
+  }, [accessibleRecipes]);
+
   const scopedEvaluations = useMemo(() => {
-    const filteredRecipes = recipes.filter((r) => {
-      if (mode === 'community') {
-        if (!r.is_public) return false;
-        if (communityScope === 'curated') return r.is_curated;
-        return true;
-      }
-      return r.author_id === profile.id || r.is_curated || r.is_public;
+    const filteredRecipes = accessibleRecipes.filter((r) => {
+      if (sourceFilter === 'curated') return r.is_curated;
+      if (sourceFilter === 'community') return !r.is_curated;
+      return true;
     });
 
     return filteredRecipes
       .map((r) => evaluationsByRecipeId.get(r.id))
       .filter((ev): ev is RecipeEvaluation => Boolean(ev));
-  }, [recipes, mode, communityScope, profile.id, evaluationsByRecipeId]);
+  }, [accessibleRecipes, sourceFilter, evaluationsByRecipeId]);
 
   const preReadinessEvaluations = useMemo(() => {
     return scopedEvaluations.filter((ev) => {
@@ -167,7 +179,7 @@ export function CocktailCatalogView({
       <header className="text-center space-y-2 pt-1 pb-2">
         <div className="menu-rule mx-auto max-w-md text-xs">
           <span className="font-caps text-[10px]" style={{ color: 'var(--accent)' }}>
-            {mode === 'make' ? 'House Pour · Evening List' : 'The Society · Checked Against Your Cellar'}
+            House Pour · Evening List
           </span>
         </div>
 
@@ -175,27 +187,25 @@ export function CocktailCatalogView({
           className="font-display text-3xl sm:text-4xl font-bold tracking-tight"
           style={{ color: 'var(--text-primary)' }}
         >
-          {mode === 'make' ? 'Tonight’s Libations' : 'Community Pour List'}
+          Tonight’s Libations
         </h1>
 
         <div className="flex flex-wrap items-center justify-center gap-2.5 pt-1.5">
-          {mode === 'make' && (
-            <button
-              type="button"
-              onClick={onOpenExport}
-              title="Export Ingredients for AI"
-              aria-label="Export Ingredients"
-              className="inline-flex items-center gap-1.5 rounded-sm border px-3.5 py-1.5 font-caps text-[10px] font-semibold transition-colors hover:opacity-90"
-              style={{
-                backgroundColor: 'var(--bg-elevated)',
-                borderColor: 'var(--border-strong)',
-                color: 'var(--accent-bright)',
-              }}
-            >
-              <Feather className="h-3.5 w-3.5" />
-              <span>Export Cellar</span>
-            </button>
-          )}
+          <button
+            type="button"
+            onClick={onOpenExport}
+            title="Export Ingredients for AI"
+            aria-label="Export Ingredients"
+            className="inline-flex items-center gap-1.5 rounded-sm border px-3.5 py-1.5 font-caps text-[10px] font-semibold transition-colors hover:opacity-90"
+            style={{
+              backgroundColor: 'var(--bg-elevated)',
+              borderColor: 'var(--border-strong)',
+              color: 'var(--accent-bright)',
+            }}
+          >
+            <Feather className="h-3.5 w-3.5" />
+            <span>Export Cellar</span>
+          </button>
           <button
             type="button"
             onClick={rollDealersChoice}
@@ -212,37 +222,41 @@ export function CocktailCatalogView({
           </button>
         </div>
 
-        {mode === 'community' && (
-          <div className="pt-2">
-            <div
-              className="inline-flex border-b"
-              style={{ borderColor: 'var(--border-subtle)' }}
-            >
-              {(
-                [
-                  { id: 'curated', label: 'House Curated' },
-                  { id: 'all', label: 'All Community' },
-                ] as const
-              ).map((opt) => {
-                const active = communityScope === opt.id;
-                return (
-                  <button
-                    key={opt.id}
-                    type="button"
-                    onClick={() => setCommunityScope(opt.id)}
-                    className="font-caps px-4 py-2 text-[10px] font-semibold transition-colors"
-                    style={{
-                      color: active ? 'var(--accent-bright)' : 'var(--text-muted)',
-                      borderBottom: active ? '2px solid var(--accent)' : '2px solid transparent',
-                    }}
-                  >
-                    {opt.label}
-                  </button>
-                );
-              })}
-            </div>
+        {/* Recipe Source Filter: All / House Curated / Community Made */}
+        <div className="pt-2">
+          <div
+            role="group"
+            aria-label="Filter recipes by collection"
+            className="inline-flex flex-wrap items-center justify-center border-b"
+            style={{ borderColor: 'var(--border-subtle)' }}
+          >
+            {(
+              [
+                { id: 'all', label: 'All Recipes', count: sourceCounts.all },
+                { id: 'curated', label: 'House Curated', count: sourceCounts.curated },
+                { id: 'community', label: 'Community Made', count: sourceCounts.community },
+              ] as const
+            ).map((opt) => {
+              const active = sourceFilter === opt.id;
+              return (
+                <button
+                  key={opt.id}
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => setSourceFilter(opt.id)}
+                  className="font-caps inline-flex items-center gap-1.5 px-3.5 py-2 text-[10px] font-semibold transition-colors"
+                  style={{
+                    color: active ? 'var(--accent-bright)' : 'var(--text-muted)',
+                    borderBottom: active ? '2px solid var(--accent)' : '2px solid transparent',
+                  }}
+                >
+                  <span>{opt.label}</span>
+                  <span className="font-measure opacity-75">({opt.count})</span>
+                </button>
+              );
+            })}
           </div>
-        )}
+        </div>
       </header>
 
       {/* Sticky Ledger Search & Index Filters */}
@@ -499,7 +513,7 @@ export function CocktailCatalogView({
             <RecipeCard
               key={ev.recipe.id}
               evaluation={ev}
-              showAuthorAlways={mode === 'community'}
+              showAuthorAlways={sourceFilter === 'community'}
               onSelect={() => onSelectRecipe(ev.recipe.id)}
             />
           ))}

@@ -1,7 +1,9 @@
 import { useEffect, useMemo, useState } from 'react';
 import {
+  BookOpen,
   Check,
   Droplets,
+  Feather,
   GitFork,
   Globe,
   Lock,
@@ -10,29 +12,35 @@ import {
   Sparkles,
   Star,
   Trash2,
+  X,
 } from 'lucide-react';
-import type { Recipe, UnitPreference } from '../../types/domain';
+import type { PourLogEntry, Recipe, UnitPreference } from '../../types/domain';
 import { useAppState } from '../../context/AppStateContext';
 import {
   calculateBatchDilution,
   convertAndFormatMeasure,
 } from '../../lib/unitConversion';
+import { formatPourDate } from '../../lib/dateFormat';
 import { ModalDialog } from '../ui/ModalDialog';
 
 interface RecipeDetailDrawerProps {
   recipeId: string | null;
+  canComposePourNote?: boolean;
   onClose: () => void;
   onEditRecipe: (recipe: Recipe) => void;
   onSelectRecipe: (recipeId: string) => void;
+  onOpenInMenu?: (recipeId: string) => void;
 }
 
 const SCALE_PRESETS = [1, 2, 4];
 
 export function RecipeDetailDrawer({
   recipeId,
+  canComposePourNote = true,
   onClose,
   onEditRecipe,
   onSelectRecipe,
+  onOpenInMenu,
 }: RecipeDetailDrawerProps) {
   const {
     profile,
@@ -41,12 +49,16 @@ export function RecipeDetailDrawer({
     evaluationsByRecipeId,
     metaByRecipeId,
     shoppingList,
+    pourLogs,
     upsertUserRecipeMeta,
     toggleRecipePublic,
     toggleRecipeCurated,
     forkRecipe,
     deleteRecipe,
     addShoppingItem,
+    savePourLog,
+    togglePourLogPublic,
+    deletePourLog,
   } = useAppState();
 
   const evaluation = recipeId ? evaluationsByRecipeId.get(recipeId) ?? null : null;
@@ -64,34 +76,73 @@ export function RecipeDetailDrawer({
       .sort((a, b) => a.recipe.id.localeCompare(b.recipe.id));
   }, [recipe?.variant_group, recipes, evaluationsByRecipeId]);
 
+  const recipePourLogs = useMemo(() => {
+    if (!recipe) return [];
+    return pourLogs
+      .filter((entry) => entry.recipe_id === recipe.id)
+      .sort((a, b) => b.created_at.localeCompare(a.created_at));
+  }, [pourLogs, recipe]);
+
   const [unit, setUnit] = useState<UnitPreference>(profile.default_unit);
   const [scale, setScale] = useState<number>(1);
   const [customScale, setCustomScale] = useState<string>('');
   const [includeDilution, setIncludeDilution] = useState(false);
   const [selectedBottleByIngId, setSelectedBottleByIngId] = useState<Record<string, string>>({});
-  const [privateNotesDraft, setPrivateNotesDraft] = useState('');
-  const [savingNotes, setSavingNotes] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
+
+  // Pour Log composer state
+  const [editingLogId, setEditingLogId] = useState<string | null>(null);
+  const [noteBody, setNoteBody] = useState('');
+  const [noteRating, setNoteRating] = useState<number | null>(null);
+  const [noteIsPublic, setNoteIsPublic] = useState(false);
+  const [includeCellarBottles, setIncludeCellarBottles] = useState(true);
+  const [excludedBottles, setExcludedBottles] = useState<string[]>([]);
+  const [savingNote, setSavingNote] = useState(false);
+  const [noteError, setNoteError] = useState<string | null>(null);
+  const [migratingLegacyNote, setMigratingLegacyNote] = useState(false);
+  const [deletingLogId, setDeletingLogId] = useState<string | null>(null);
 
   useEffect(() => {
     setUnit(profile.default_unit);
   }, [profile.default_unit]);
 
   useEffect(() => {
-    if (recipe) {
+    if (recipe?.id) {
       setScale(1);
       setCustomScale('');
       setIncludeDilution(false);
       setSelectedBottleByIngId({});
-      setPrivateNotesDraft(meta?.private_notes ?? '');
       setConfirmDelete(false);
+      setEditingLogId(null);
+      setNoteBody('');
+      setNoteRating(null);
+      setNoteIsPublic(false);
+      setIncludeCellarBottles(true);
+      setExcludedBottles([]);
+      setNoteError(null);
+      setDeletingLogId(null);
     }
-  }, [recipe?.id, meta?.private_notes]);
+  }, [recipe?.id]);
 
   const dilutionInfo = useMemo(() => {
     if (!recipe || !includeDilution) return null;
     return calculateBatchDilution(recipe.ingredients, scale, 0.22, unit);
   }, [recipe, includeDilution, scale, unit]);
+
+  const activeCellarBottles = useMemo(() => {
+    if (!evaluation) return [];
+    const names: string[] = [];
+    for (const m of evaluation.ingredientMatches) {
+      if (m.matchedBottles.length === 0) continue;
+      const chosenId = selectedBottleByIngId[m.ingredient.id];
+      const bottle =
+        m.matchedBottles.find((b) => b.item.id === chosenId) ?? m.matchedBottles[0];
+      if (bottle && !names.includes(bottle.item.name)) {
+        names.push(bottle.item.name);
+      }
+    }
+    return names;
+  }, [evaluation, selectedBottleByIngId]);
 
   if (!recipe || !evaluation) return null;
 
@@ -99,15 +150,77 @@ export function RecipeDetailDrawer({
   const canManage = isAuthor || profile.is_admin;
   const isFavorite = meta?.is_favorite ?? false;
   const privateRating = meta?.private_rating ?? 0;
+  const effectiveNoteIsPublic = recipe.is_public && noteIsPublic;
 
-  const handleSaveNotes = async () => {
-    setSavingNotes(true);
+  const composerBottles = includeCellarBottles
+    ? activeCellarBottles.filter((name) => !excludedBottles.includes(name))
+    : [];
+
+  const handleSavePourNote = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!noteBody.trim()) {
+      setNoteError('Write a tasting note before saving.');
+      return;
+    }
+    setNoteError(null);
+    setSavingNote(true);
     try {
-      await upsertUserRecipeMeta(recipe.id, {
-        private_notes: privateNotesDraft.trim() || null,
+      await savePourLog({
+        id: editingLogId ?? undefined,
+        recipe_id: recipe.id,
+        body: noteBody.trim(),
+        rating: noteRating,
+        bottles_used: composerBottles,
+        is_public: effectiveNoteIsPublic,
       });
+      setEditingLogId(null);
+      setNoteBody('');
+      setNoteRating(null);
+      setNoteIsPublic(false);
+      setExcludedBottles([]);
+    } catch (err) {
+      setNoteError(err instanceof Error ? err.message : 'Could not save pour note.');
     } finally {
-      setSavingNotes(false);
+      setSavingNote(false);
+    }
+  };
+
+  const handleStartEditLog = (entry: PourLogEntry) => {
+    setEditingLogId(entry.id);
+    setNoteBody(entry.body);
+    setNoteRating(entry.rating);
+    setNoteIsPublic(entry.is_public && recipe.is_public);
+    setIncludeCellarBottles(entry.bottles_used.length > 0);
+    setExcludedBottles(
+      activeCellarBottles.filter((b) => !entry.bottles_used.includes(b)),
+    );
+    setNoteError(null);
+  };
+
+  const handleCancelEditLog = () => {
+    setEditingLogId(null);
+    setNoteBody('');
+    setNoteRating(null);
+    setNoteIsPublic(false);
+    setExcludedBottles([]);
+    setNoteError(null);
+  };
+
+  const handleMigrateLegacyNote = async () => {
+    const legacyText = meta?.private_notes?.trim();
+    if (!legacyText) return;
+    setMigratingLegacyNote(true);
+    try {
+      await savePourLog({
+        recipe_id: recipe.id,
+        body: legacyText,
+        rating: meta?.private_rating ?? null,
+        bottles_used: [],
+        is_public: false,
+      });
+      await upsertUserRecipeMeta(recipe.id, { private_notes: null });
+    } finally {
+      setMigratingLegacyNote(false);
     }
   };
 
@@ -709,68 +822,535 @@ export function RecipeDetailDrawer({
           </blockquote>
         )}
 
-        {/* Private Tasting Journal */}
-        <section className="surface-inset p-4 space-y-3">
-          <div className="flex items-center justify-between gap-2">
+        {/* Pour Log & Tasting Notes */}
+        <section className="surface-inset p-4 space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
               <h2 className="font-caps text-[10px]" style={{ color: 'var(--text-secondary)' }}>
-                Private Tasting Journal
+                Pour Log &amp; Tasting Notes
               </h2>
               <p className="text-xs" style={{ color: 'var(--text-muted)' }}>
-                For your eyes only — never published to Society
+                Log notes for {recipe.name} — keep them private or publish to Society
               </p>
             </div>
 
-            <div className="flex items-center gap-0.5" role="radiogroup" aria-label="Private star rating">
-              {[1, 2, 3, 4, 5].map((star) => (
-                <button
-                  key={star}
-                  type="button"
-                  onClick={() =>
-                    void upsertUserRecipeMeta(recipe.id, {
-                      private_rating: privateRating === star ? null : star,
-                    })
-                  }
-                  aria-label={`Rate ${star} stars`}
-                  className="p-1 transition-transform hover:scale-110"
-                  style={{
-                    color: star <= privateRating ? 'var(--accent-bright)' : 'var(--text-muted)',
-                  }}
-                >
-                  <Star className={`h-4 w-4 ${star <= privateRating ? 'fill-current' : ''}`} />
-                </button>
-              ))}
+            <div className="flex items-center gap-1">
+              <span className="font-caps mr-1 text-[9px]" style={{ color: 'var(--text-muted)' }}>
+                House Rating
+              </span>
+              <div className="flex items-center gap-0.5" role="group" aria-label="Personal star rating">
+                {[1, 2, 3, 4, 5].map((star) => (
+                  <button
+                    key={star}
+                    type="button"
+                    aria-pressed={star <= privateRating}
+                    onClick={() =>
+                      void upsertUserRecipeMeta(recipe.id, {
+                        private_rating: privateRating === star ? null : star,
+                      })
+                    }
+                    aria-label={`Rate ${star} stars`}
+                    className="p-1 transition-transform hover:scale-110"
+                    style={{
+                      color: star <= privateRating ? 'var(--accent-bright)' : 'var(--text-muted)',
+                    }}
+                  >
+                    <Star className={`h-4 w-4 ${star <= privateRating ? 'fill-current' : ''}`} />
+                  </button>
+                ))}
+              </div>
             </div>
           </div>
 
-          <textarea
-            rows={3}
-            value={privateNotesDraft}
-            onChange={(e) => setPrivateNotesDraft(e.target.value)}
-            placeholder="Inscribe preferred bottle pairings, balance adjustments, or tasting impressions…"
-            className="w-full rounded-sm border px-3 py-2 text-[15px] outline-none"
-            style={{
-              backgroundColor: 'var(--bg-elevated)',
-              borderColor: 'var(--border-subtle)',
-              color: 'var(--text-primary)',
-            }}
-          />
-
-          <div className="flex justify-end">
-            <button
-              type="button"
-              disabled={savingNotes || privateNotesDraft === (meta?.private_notes ?? '')}
-              onClick={() => void handleSaveNotes()}
-              className="rounded-sm border px-3.5 py-1.5 font-caps text-[10px] font-semibold transition-opacity disabled:opacity-40"
+          {/* Legacy single private note migration helper if present */}
+          {meta?.private_notes && (
+            <div
+              className="rounded-sm border p-3 space-y-2"
               style={{
-                backgroundColor: 'var(--bg-surface)',
-                borderColor: 'var(--border-strong)',
-                color: 'var(--accent-bright)',
+                backgroundColor: 'var(--bg-elevated)',
+                borderColor: 'var(--border-subtle)',
               }}
             >
-              {savingNotes ? 'Inscribing…' : 'Save Note'}
-            </button>
-          </div>
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="font-caps inline-flex items-center gap-1 text-[9px]" style={{ color: 'var(--text-muted)' }}>
+                  <Lock className="h-3 w-3" />
+                  Earlier Private Note
+                </span>
+                <button
+                  type="button"
+                  disabled={migratingLegacyNote}
+                  onClick={() => void handleMigrateLegacyNote()}
+                  className="rounded-sm border px-2.5 py-1 font-caps text-[9px] font-semibold transition-opacity disabled:opacity-50"
+                  style={{
+                    backgroundColor: 'var(--bg-surface)',
+                    borderColor: 'var(--border-strong)',
+                    color: 'var(--accent-bright)',
+                  }}
+                >
+                  {migratingLegacyNote ? 'Moving…' : 'Move to Pour Log'}
+                </button>
+              </div>
+              <p className="whitespace-pre-line text-sm" style={{ color: 'var(--text-primary)' }}>
+                {meta.private_notes}
+              </p>
+            </div>
+          )}
+
+          {/* New Pour Note Composer — Only allowed from Menu screen (or when editing an existing entry) */}
+          {canComposePourNote || editingLogId ? (
+            <form onSubmit={handleSavePourNote} className="space-y-3" noValidate>
+              <div className="space-y-1.5">
+                <div className="flex items-center justify-between gap-2">
+                  <label
+                    htmlFor="pour-note-body"
+                    className="font-caps text-[10px]"
+                    style={{ color: 'var(--text-secondary)' }}
+                  >
+                    {editingLogId ? 'Edit Pour Note' : `Inscribe Note for ${recipe.name}`}
+                  </label>
+                  {editingLogId && (
+                    <button
+                      type="button"
+                      onClick={handleCancelEditLog}
+                      className="text-xs underline underline-offset-4"
+                      style={{ color: 'var(--text-muted)' }}
+                    >
+                      Cancel edit
+                    </button>
+                  )}
+                </div>
+
+                <textarea
+                  id="pour-note-body"
+                  name="pour_note_body"
+                  rows={3}
+                  required
+                  maxLength={2000}
+                  value={noteBody}
+                  onChange={(e) => {
+                    setNoteBody(e.target.value);
+                    if (noteError) setNoteError(null);
+                  }}
+                  aria-invalid={noteError ? 'true' : undefined}
+                  aria-describedby={noteError ? 'pour-note-error' : undefined}
+                  placeholder="Preferred bottles, balance tweaks, dilution notes, or tasting impressions…"
+                  className="w-full rounded-sm border px-3 py-2 text-[15px] focus-visible:outline-2 focus-visible:outline-offset-1"
+                  style={{
+                    backgroundColor: 'var(--bg-elevated)',
+                    borderColor: noteError ? 'var(--status-danger-border)' : 'var(--border-subtle)',
+                    color: 'var(--text-primary)',
+                    outlineColor: 'var(--accent)',
+                  }}
+                />
+
+                {noteError && (
+                  <p
+                    id="pour-note-error"
+                    role="status"
+                    aria-live="polite"
+                    className="text-xs"
+                    style={{ color: 'var(--status-danger-text)' }}
+                  >
+                    {noteError}
+                  </p>
+                )}
+              </div>
+
+              {/* Optional Pour Rating & Matched Bottles */}
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div className="flex items-center gap-1.5">
+                  <span className="font-caps text-[9px]" style={{ color: 'var(--text-muted)' }}>
+                    Pour Rating
+                  </span>
+                  <div className="flex items-center gap-0.5" role="group" aria-label="Pour note rating">
+                    {[1, 2, 3, 4, 5].map((star) => (
+                      <button
+                        key={star}
+                        type="button"
+                        aria-pressed={noteRating !== null && star <= noteRating}
+                        onClick={() => setNoteRating((prev) => (prev === star ? null : star))}
+                        aria-label={`Rate this pour ${star} stars`}
+                        className="p-1 transition-transform hover:scale-110"
+                        style={{
+                          color:
+                            noteRating !== null && star <= noteRating
+                              ? 'var(--accent-bright)'
+                              : 'var(--text-muted)',
+                        }}
+                      >
+                        <Star
+                          className={`h-3.5 w-3.5 ${
+                            noteRating !== null && star <= noteRating ? 'fill-current' : ''
+                          }`}
+                        />
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                {activeCellarBottles.length > 0 && (
+                  <label
+                    className="flex cursor-pointer items-center gap-1.5 text-xs"
+                    style={{ color: 'var(--text-secondary)' }}
+                  >
+                    <input
+                      type="checkbox"
+                      checked={includeCellarBottles}
+                      onChange={(e) => setIncludeCellarBottles(e.target.checked)}
+                      className="h-3.5 w-3.5 rounded accent-[var(--accent)]"
+                    />
+                    <span>Tag bottles used ({composerBottles.length})</span>
+                  </label>
+                )}
+              </div>
+
+              {includeCellarBottles && activeCellarBottles.length > 0 && (
+                <div className="flex flex-wrap gap-1.5">
+                  {activeCellarBottles.map((bottleName) => {
+                    const included = !excludedBottles.includes(bottleName);
+                    return (
+                      <button
+                        key={bottleName}
+                        type="button"
+                        aria-pressed={included}
+                        onClick={() =>
+                          setExcludedBottles((prev) =>
+                            prev.includes(bottleName)
+                              ? prev.filter((b) => b !== bottleName)
+                              : [...prev, bottleName],
+                          )
+                        }
+                        className="inline-flex items-center gap-1 rounded-sm border px-2 py-0.5 text-xs transition-opacity"
+                        style={{
+                          backgroundColor: included ? 'var(--accent-soft)' : 'transparent',
+                          borderColor: included ? 'var(--border-strong)' : 'var(--border-hairline)',
+                          color: included ? 'var(--accent-bright)' : 'var(--text-muted)',
+                          opacity: included ? 1 : 0.65,
+                        }}
+                      >
+                        <span>{bottleName}</span>
+                        {included && <X className="h-3 w-3 opacity-75" aria-hidden="true" />}
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
+
+              {/* Visibility Selector & Submit */}
+              <div className="flex flex-wrap items-end justify-between gap-3 pt-1">
+                <fieldset className="space-y-1">
+                  <legend className="font-caps text-[9px]" style={{ color: 'var(--text-muted)' }}>
+                    Visibility
+                  </legend>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <label
+                      className="inline-flex cursor-pointer items-center gap-1.5 rounded-sm border px-2.5 py-1.5 text-xs transition-colors"
+                      style={{
+                        backgroundColor: !effectiveNoteIsPublic ? 'var(--bg-surface)' : 'transparent',
+                        borderColor: !effectiveNoteIsPublic ? 'var(--border-strong)' : 'var(--border-subtle)',
+                        color: !effectiveNoteIsPublic ? 'var(--text-primary)' : 'var(--text-muted)',
+                      }}
+                    >
+                      <input
+                        type="radio"
+                        name="pour_note_visibility"
+                        value="private"
+                        checked={!effectiveNoteIsPublic}
+                        onChange={() => setNoteIsPublic(false)}
+                        className="sr-only"
+                      />
+                      <Lock className="h-3.5 w-3.5" aria-hidden="true" />
+                      <span>Private</span>
+                    </label>
+
+                    <label
+                      className={`inline-flex items-center gap-1.5 rounded-sm border px-2.5 py-1.5 text-xs transition-colors ${
+                        recipe.is_public ? 'cursor-pointer' : 'cursor-not-allowed opacity-50'
+                      }`}
+                      style={{
+                        backgroundColor: effectiveNoteIsPublic ? 'var(--accent-soft)' : 'transparent',
+                        borderColor: effectiveNoteIsPublic ? 'var(--border-strong)' : 'var(--border-subtle)',
+                        color: effectiveNoteIsPublic ? 'var(--accent-bright)' : 'var(--text-muted)',
+                      }}
+                      title={
+                        recipe.is_public
+                          ? 'Publish note to the public Society Pour Log'
+                          : 'Share this recipe publicly first to publish pour notes'
+                      }
+                    >
+                      <input
+                        type="radio"
+                        name="pour_note_visibility"
+                        value="public"
+                        disabled={!recipe.is_public}
+                        checked={effectiveNoteIsPublic}
+                        onChange={() => setNoteIsPublic(true)}
+                        className="sr-only"
+                      />
+                      <Globe className="h-3.5 w-3.5" aria-hidden="true" />
+                      <span>Publish to Pour Log</span>
+                    </label>
+                  </div>
+                  {!recipe.is_public && (
+                    <p className="text-[11px]" style={{ color: 'var(--text-muted)' }}>
+                      Share this private recipe first to publish notes to Society.
+                    </p>
+                  )}
+                </fieldset>
+
+                <button
+                  type="submit"
+                  disabled={savingNote}
+                  className="inline-flex items-center gap-1.5 rounded-sm border px-4 py-2 font-caps text-[10px] font-semibold transition-opacity disabled:opacity-45"
+                  style={{
+                    backgroundColor: effectiveNoteIsPublic ? 'var(--accent)' : 'var(--bg-surface)',
+                    borderColor: 'var(--border-strong)',
+                    color: effectiveNoteIsPublic ? 'var(--accent-ink)' : 'var(--accent-bright)',
+                  }}
+                >
+                  <Feather className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>
+                    {savingNote
+                      ? 'Inscribing…'
+                      : editingLogId
+                        ? 'Update Note'
+                        : effectiveNoteIsPublic
+                          ? 'Post to Pour Log'
+                          : 'Save Private Note'}
+                  </span>
+                </button>
+              </div>
+            </form>
+          ) : (
+            <div
+              className="flex flex-wrap items-center justify-between gap-2 rounded-sm border px-3 py-2.5 text-xs"
+              style={{
+                backgroundColor: 'var(--bg-elevated)',
+                borderColor: 'var(--border-subtle)',
+                color: 'var(--text-secondary)',
+              }}
+            >
+              <span>Pour notes are inscribed directly from the Menu screen.</span>
+              {onOpenInMenu && (
+                <button
+                  type="button"
+                  onClick={() => onOpenInMenu(recipe.id)}
+                  className="font-caps inline-flex items-center gap-1 rounded-sm border px-2.5 py-1 text-[9px] font-semibold"
+                  style={{
+                    backgroundColor: 'var(--bg-surface)',
+                    borderColor: 'var(--border-strong)',
+                    color: 'var(--accent-bright)',
+                  }}
+                >
+                  <BookOpen className="h-3 w-3" aria-hidden="true" />
+                  <span>Open in Menu to Log Note</span>
+                </button>
+              )}
+            </div>
+          )}
+
+          {/* Recorded Pour Log Entries for this Cocktail */}
+          {recipePourLogs.length > 0 && (
+            <div
+              className="space-y-2.5 border-t pt-3"
+              style={{ borderColor: 'var(--border-hairline)' }}
+            >
+              <div className="font-caps text-[9px]" style={{ color: 'var(--text-muted)' }}>
+                Recorded Notes ({recipePourLogs.length})
+              </div>
+
+              <ul className="space-y-2.5">
+                {recipePourLogs.map((entry) => {
+                  const isOwnLog = entry.user_id === profile.id;
+                  const canDeleteLog = isOwnLog || profile.is_admin;
+                  return (
+                    <li
+                      key={entry.id}
+                      className="rounded-sm border p-3 space-y-2"
+                      style={{
+                        backgroundColor: 'var(--bg-elevated)',
+                        borderColor:
+                          editingLogId === entry.id
+                            ? 'var(--accent)'
+                            : 'var(--border-subtle)',
+                      }}
+                    >
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <div className="flex flex-wrap items-center gap-2 text-xs">
+                          <span
+                            className="font-semibold"
+                            style={{ color: 'var(--text-primary)' }}
+                          >
+                            {isOwnLog ? `${entry.author_display_name} (You)` : entry.author_display_name}
+                          </span>
+                          <span style={{ color: 'var(--text-muted)' }}>
+                            · {formatPourDate(entry.created_at)}
+                          </span>
+                          <span
+                            className="ink-stamp inline-flex items-center gap-1 border px-1.5 py-0.5 text-[9px]"
+                            style={{
+                              backgroundColor: entry.is_public
+                                ? 'var(--accent-soft)'
+                                : 'var(--bg-inset)',
+                              borderColor: entry.is_public
+                                ? 'var(--border-strong)'
+                                : 'var(--border-hairline)',
+                              color: entry.is_public
+                                ? 'var(--accent-bright)'
+                                : 'var(--text-muted)',
+                            }}
+                          >
+                            {entry.is_public ? (
+                              <>
+                                <Globe className="h-2.5 w-2.5" aria-hidden="true" />
+                                Public
+                              </>
+                            ) : (
+                              <>
+                                <Lock className="h-2.5 w-2.5" aria-hidden="true" />
+                                Private
+                              </>
+                            )}
+                          </span>
+                        </div>
+
+                        {entry.rating !== null && (
+                          <div
+                            className="flex items-center gap-0.5"
+                            aria-label={`Rated ${entry.rating} out of 5 stars`}
+                          >
+                            {[1, 2, 3, 4, 5].map((s) => (
+                              <Star
+                                key={s}
+                                className={`h-3 w-3 ${s <= entry.rating! ? 'fill-current' : ''}`}
+                                style={{
+                                  color:
+                                    s <= entry.rating!
+                                      ? 'var(--accent-bright)'
+                                      : 'var(--border-strong)',
+                                }}
+                              />
+                            ))}
+                          </div>
+                        )}
+                      </div>
+
+                      <p
+                        className="whitespace-pre-line text-sm leading-relaxed"
+                        style={{ color: 'var(--text-primary)' }}
+                      >
+                        {entry.body}
+                      </p>
+
+                      {entry.bottles_used.length > 0 && (
+                        <div className="flex flex-wrap gap-1">
+                          {entry.bottles_used.map((bottle) => (
+                            <span
+                              key={bottle}
+                              className="rounded-sm border px-1.5 py-0.5 text-[11px]"
+                              style={{
+                                backgroundColor: 'var(--bg-inset)',
+                                borderColor: 'var(--border-hairline)',
+                                color: 'var(--text-secondary)',
+                              }}
+                            >
+                              {bottle}
+                            </span>
+                          ))}
+                        </div>
+                      )}
+
+                      {(isOwnLog || canDeleteLog) && (
+                        <div className="flex flex-wrap items-center justify-end gap-2 pt-1 text-xs">
+                          {isOwnLog && (
+                            <>
+                              <button
+                                type="button"
+                                disabled={!entry.is_public && !recipe.is_public}
+                                onClick={() =>
+                                  void togglePourLogPublic(entry.id, !entry.is_public)
+                                }
+                                className="inline-flex items-center gap-1 rounded-sm border px-2 py-0.5 transition-opacity disabled:opacity-40"
+                                style={{
+                                  borderColor: 'var(--border-subtle)',
+                                  color: 'var(--text-secondary)',
+                                }}
+                              >
+                                {entry.is_public ? (
+                                  <>
+                                    <Lock className="h-3 w-3" aria-hidden="true" />
+                                    Make Private
+                                  </>
+                                ) : (
+                                  <>
+                                    <Globe className="h-3 w-3" aria-hidden="true" />
+                                    Publish
+                                  </>
+                                )}
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => handleStartEditLog(entry)}
+                                className="inline-flex items-center gap-1 rounded-sm border px-2 py-0.5"
+                                style={{
+                                  borderColor: 'var(--border-subtle)',
+                                  color: 'var(--text-secondary)',
+                                }}
+                              >
+                                <Pencil className="h-3 w-3" aria-hidden="true" />
+                                Edit
+                              </button>
+                            </>
+                          )}
+                          {canDeleteLog &&
+                            (deletingLogId === entry.id ? (
+                              <span className="inline-flex items-center gap-1.5">
+                                <button
+                                  type="button"
+                                  onClick={async () => {
+                                    await deletePourLog(entry.id);
+                                    setDeletingLogId(null);
+                                  }}
+                                  className="rounded-sm border px-2 py-0.5 font-semibold"
+                                  style={{
+                                    backgroundColor: 'var(--status-danger-bg)',
+                                    borderColor: 'var(--status-danger-border)',
+                                    color: 'var(--status-danger-text)',
+                                  }}
+                                >
+                                  Confirm
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => setDeletingLogId(null)}
+                                  className="px-1.5 py-0.5"
+                                  style={{ color: 'var(--text-muted)' }}
+                                >
+                                  Cancel
+                                </button>
+                              </span>
+                            ) : (
+                              <button
+                                type="button"
+                                onClick={() => setDeletingLogId(entry.id)}
+                                className="inline-flex items-center gap-1 rounded-sm border px-2 py-0.5"
+                                style={{
+                                  borderColor: 'var(--border-subtle)',
+                                  color: 'var(--status-danger-text)',
+                                }}
+                              >
+                                <Trash2 className="h-3 w-3" aria-hidden="true" />
+                                Delete
+                              </button>
+                            ))}
+                        </div>
+                      )}
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+          )}
         </section>
       </div>
     </ModalDialog>
