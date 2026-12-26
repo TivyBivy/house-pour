@@ -9,6 +9,7 @@ import { ProfileView } from './components/profile/ProfileView';
 import { RecipeDetailDrawer } from './components/modals/RecipeDetailDrawer';
 import { RecipeFormModal } from './components/modals/RecipeFormModal';
 import { ExportIngredientsModal } from './components/modals/ExportIngredientsModal';
+import { BarCurtainLoader, InlineShakerLoader } from './components/ui/BarCurtainLoader';
 
 function HousePourWorkspace() {
   const { loading } = useAppState();
@@ -29,23 +30,17 @@ function HousePourWorkspace() {
   };
 
   return (
-    <AppShell
-      activeTab={activeTab}
-      onSelectTab={setActiveTab}
-      onOpenAddRecipe={openAddRecipe}
-      onOpenExport={() => setExportOpen(true)}
-    >
-      {loading ? (
-        <div className="flex min-h-[60dvh] flex-col items-center justify-center gap-3 text-center">
-          <div
-            className="h-9 w-9 animate-spin rounded-full border-2 border-t-transparent"
-            style={{ borderColor: 'var(--border-strong)', borderTopColor: 'var(--accent)' }}
-          />
-          <p className="font-display text-xl" style={{ color: 'var(--text-secondary)' }}>
-            Setting the bar…
-          </p>
-        </div>
-      ) : (
+    <>
+      <BarCurtainLoader loading={loading} />
+      <AppShell
+        activeTab={activeTab}
+        onSelectTab={setActiveTab}
+        onOpenAddRecipe={openAddRecipe}
+        onOpenExport={() => setExportOpen(true)}
+      >
+        {loading ? (
+          <InlineShakerLoader />
+        ) : (
         <>
           {activeTab === 'make' && (
             <CocktailCatalogView
@@ -94,7 +89,8 @@ function HousePourWorkspace() {
         open={exportOpen}
         onClose={() => setExportOpen(false)}
       />
-    </AppShell>
+      </AppShell>
+    </>
   );
 }
 

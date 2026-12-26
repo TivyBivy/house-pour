@@ -361,3 +361,191 @@
 .pt-safe {
   padding-top: env(safe-area-inset-top);
 }
+
+/* ============================================================================
+   OPENING CURTAIN & SHAKER-TO-POUR LOADER (Simple Outlines, Compositor-Only)
+   ============================================================================ */
+
+@keyframes hp-shake {
+  0%,
+  100% {
+    transform: translate(90px, 74px) rotate(-32deg) translate(0px, 0px);
+  }
+  25% {
+    transform: translate(90px, 74px) rotate(-25deg) translate(6px, -8px);
+  }
+  50% {
+    transform: translate(90px, 74px) rotate(-36deg) translate(-5px, 7px);
+  }
+  75% {
+    transform: translate(90px, 74px) rotate(-26deg) translate(5px, -7px);
+  }
+}
+
+@keyframes hp-inline-shake {
+  0%,
+  100% {
+    transform: rotate(-28deg) translate(0px, 0px);
+  }
+  25% {
+    transform: rotate(-20deg) translate(3px, -5px);
+  }
+  50% {
+    transform: rotate(-33deg) translate(-3px, 4px);
+  }
+  75% {
+    transform: rotate(-22deg) translate(3px, -4px);
+  }
+}
+
+@keyframes hp-pour-stream {
+  0% {
+    stroke-dashoffset: 50;
+    opacity: 0;
+  }
+  12% {
+    opacity: 1;
+  }
+  38% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+  78% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+  100% {
+    stroke-dashoffset: -50;
+    opacity: 0;
+  }
+}
+
+@keyframes hp-liquid-rise {
+  0% {
+    transform: translateY(19px);
+    opacity: 0;
+  }
+  15% {
+    opacity: 0.95;
+  }
+  100% {
+    transform: translateY(0px);
+    opacity: 1;
+  }
+}
+
+.hp-shaker-rig {
+  transform: translate(90px, 74px) rotate(-30deg);
+  transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.hp-shaker-rig[data-phase="shaking"] {
+  @media (prefers-reduced-motion: no-preference) {
+    animation: hp-shake 440ms cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
+  }
+}
+
+.hp-shaker-rig[data-phase="pouring"],
+.hp-shaker-rig[data-phase="parting"] {
+  transform: translate(66px, 48px) rotate(116deg);
+}
+
+.hp-shaker-cap {
+  transition:
+    transform 240ms ease-out,
+    opacity 200ms ease-out;
+}
+
+.hp-shaker-rig[data-phase="pouring"] .hp-shaker-cap,
+.hp-shaker-rig[data-phase="parting"] .hp-shaker-cap {
+  transform: translateY(-10px);
+  opacity: 0;
+}
+
+.hp-coupe-rig {
+  opacity: 0;
+  transform: translateY(6px);
+  transition:
+    opacity 260ms ease-out,
+    transform 300ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.hp-coupe-rig[data-phase="pouring"],
+.hp-coupe-rig[data-phase="parting"] {
+  opacity: 1;
+  transform: translateY(0px);
+}
+
+.hp-pour-stream {
+  stroke-dasharray: 50;
+  stroke-dashoffset: 50;
+  opacity: 0;
+}
+
+.hp-pour-stream[data-active="true"] {
+  @media (prefers-reduced-motion: no-preference) {
+    animation: hp-pour-stream 740ms cubic-bezier(0.4, 0, 0.2, 1) 240ms forwards;
+  }
+}
+
+.hp-liquid-line {
+  transform: translateY(19px);
+  opacity: 0;
+}
+
+.hp-liquid-line[data-active="true"] {
+  transform: translateY(0px);
+  opacity: 1;
+  @media (prefers-reduced-motion: no-preference) {
+    animation: hp-liquid-rise 540ms cubic-bezier(0.25, 0.46, 0.45, 0.94) 360ms both;
+  }
+}
+
+.hp-inline-shaker {
+  @media (prefers-reduced-motion: no-preference) {
+    animation: hp-inline-shake 440ms cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
+  }
+}
+
+.hp-curtain-panel {
+  background-color: var(--bg-canvas);
+  background-image: var(--paper-layers);
+  will-change: transform;
+  transition: opacity 260ms ease-out;
+  @media (prefers-reduced-motion: no-preference) {
+    transition: transform 780ms cubic-bezier(0.76, 0, 0.24, 1);
+  }
+}
+
+.hp-curtain-left[data-parting="true"] {
+  opacity: 0;
+  @media (prefers-reduced-motion: no-preference) {
+    opacity: 1;
+    transform: translateX(-104%);
+  }
+}
+
+.hp-curtain-right[data-parting="true"] {
+  opacity: 0;
+  @media (prefers-reduced-motion: no-preference) {
+    opacity: 1;
+    transform: translateX(104%);
+  }
+}
+
+.hp-curtain-rod {
+  transition: opacity 320ms ease-out 260ms;
+}
+
+.hp-curtain-rod[data-parting="true"] {
+  opacity: 0;
+}
+
+.hp-loader-stage {
+  transition: opacity 240ms ease-out;
+}
+
+.hp-loader-stage[data-parting="true"] {
+  opacity: 0;
+}
+
