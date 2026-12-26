@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import {
+  Camera,
   Check,
   ChevronDown,
   ChevronUp,
@@ -17,6 +18,7 @@ import {
 import type { BarItem, BarSection, TagCategoryGroup } from '../../types/domain';
 import { useAppState } from '../../context/AppStateContext';
 import { QUICK_FRESH_PRESETS } from '../../data/seedDemoBar';
+import { ImportCellarModal } from '../modals/ImportCellarModal';
 import { TagTreePicker } from '../modals/TagTreePicker';
 
 interface MyBarViewProps {
@@ -53,6 +55,7 @@ export function MyBarView({ onOpenExport }: MyBarViewProps) {
 
   const [subTab, setSubTab] = useState<'bottles' | 'fresh'>('bottles');
   const [showShoppingList, setShowShoppingList] = useState(false);
+  const [importOpen, setImportOpen] = useState(false);
   const [search, setSearch] = useState('');
   const [stockFilter, setStockFilter] = useState<'all' | 'in' | 'out'>('all');
 
@@ -358,7 +361,7 @@ export function MyBarView({ onOpenExport }: MyBarViewProps) {
         <div className="flex flex-wrap items-center justify-center gap-2.5 pt-1.5">
           <button
             type="button"
-            onClick={onOpenExport}
+            onClick={() => setImportOpen(true)}
             className="inline-flex items-center gap-2 rounded-sm border px-4 py-2 font-caps text-[10px] font-semibold transition-opacity hover:opacity-95"
             style={{
               backgroundColor: 'var(--accent)',
@@ -366,7 +369,21 @@ export function MyBarView({ onOpenExport }: MyBarViewProps) {
               color: 'var(--accent-ink)',
             }}
           >
-            <Feather className="h-3.5 w-3.5" />
+            <Camera className="h-3.5 w-3.5" aria-hidden="true" />
+            AI Shelf Import
+          </button>
+
+          <button
+            type="button"
+            onClick={onOpenExport}
+            className="inline-flex items-center gap-2 rounded-sm border px-3.5 py-2 font-caps text-[10px] font-semibold transition-colors hover:opacity-90"
+            style={{
+              backgroundColor: 'var(--bg-elevated)',
+              borderColor: 'var(--border-strong)',
+              color: 'var(--accent-bright)',
+            }}
+          >
+            <Feather className="h-3.5 w-3.5" aria-hidden="true" />
             Export Ingredients
           </button>
 
@@ -380,7 +397,7 @@ export function MyBarView({ onOpenExport }: MyBarViewProps) {
               color: showShoppingList ? 'var(--accent-bright)' : 'var(--text-secondary)',
             }}
           >
-            <ShoppingBag className="h-3.5 w-3.5" />
+            <ShoppingBag className="h-3.5 w-3.5" aria-hidden="true" />
             <span>Shopping List</span>
             {openShopCount > 0 && (
               <span className="font-measure" style={{ color: 'var(--status-amber-text)' }}>
@@ -961,6 +978,8 @@ export function MyBarView({ onOpenExport }: MyBarViewProps) {
           </section>
         </div>
       )}
+
+      <ImportCellarModal open={importOpen} onClose={() => setImportOpen(false)} />
     </div>
   );
 }

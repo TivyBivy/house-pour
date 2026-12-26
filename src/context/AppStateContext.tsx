@@ -70,6 +70,10 @@ interface AppStateContextValue {
   updateTag: (input: UpdateTagInput) => Promise<Tag>;
   deleteTag: (tagId: string) => Promise<void>;
   saveBarItem: (input: SaveBarItemInput) => Promise<BarItem>;
+  addBarItemsBatch: (
+    inputs: SaveBarItemInput[],
+    restockIds?: string[],
+  ) => Promise<{ added: number; restocked: number }>;
   toggleBarItemStock: (id: string, in_stock: boolean) => Promise<void>;
   deleteBarItem: (id: string) => Promise<void>;
   saveRecipe: (input: SaveRecipeInput) => Promise<Recipe>;
@@ -351,6 +355,46 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
     [repository, showToast],
   );
 
+  const addBarItemsBatch = useCallback(
+    async (inputs: SaveBarItemInput[], restockIds: string[] = []) => {
+      const createdItems: BarItem[] = [];
+      for (const input of inputs) {
+        // Strictly additive: never pass an existing ID to overwrite
+        const { id: _ignored, ...newItemInput } = input;
+        const created = await repository.saveBarItem(newItemInput);
+        createdItems.push(created);
+      }
+
+      const restockedItems: BarItem[] = [];
+      for (const id of restockIds) {
+        const updated = await repository.toggleBarItemStock(id, true);
+        restockedItems.push(updated);
+      }
+
+      if (createdItems.length > 0 || restockedItems.length > 0) {
+        const restockMap = new Map(restockedItems.map((i) => [i.id, i]));
+        setBarItems((prev) => {
+          const updatedPrev = prev.map((b) => restockMap.get(b.id) ?? b);
+          return [...createdItems.reverse(), ...updatedPrev];
+        });
+
+        const parts: string[] = [];
+        if (createdItems.length > 0) {
+          parts.push(
+            `Added ${createdItems.length} ${createdItems.length === 1 ? 'item' : 'items'} to Cellar`,
+          );
+        }
+        if (restockedItems.length > 0) {
+          parts.push(`restocked ${restockedItems.length}`);
+        }
+        showToast(parts.join(' · '));
+      }
+
+      return { added: createdItems.length, restocked: restockedItems.length };
+    },
+    [repository, showToast],
+  );
+
   const toggleBarItemStock = useCallback(
     async (id: string, in_stock: boolean) => {
       // Optimistic toggle
@@ -596,6 +640,7 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
         updateTag,
         deleteTag,
         saveBarItem,
+        addBarItemsBatch,
         toggleBarItemStock,
         deleteBarItem,
         saveRecipe,
